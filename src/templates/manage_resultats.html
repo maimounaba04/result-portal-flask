@@ -1,0 +1,694 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Manage Student Results') }} - {{ _('Admin Panel') }}{% endblock %}
+
+{% block styles %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #f5f7ff 0%, #e2e7ff 100%);
+        border-radius: var(--border-radius);
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--box-shadow);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    .page-header-left {
+        display: flex;
+        align-items: center;
+    }
+    
+    .page-header i {
+        font-size: 2rem;
+        margin-right: 1rem;
+        color: var(--primary-color);
+    }
+    
+    .page-header h2 {
+        margin-bottom: 0;
+        color: var(--primary-dark);
+        font-weight: 700;
+    }
+    
+    .btn-create {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all var(--transition-speed);
+    }
+    
+    .btn-create i {
+        margin-right: 0.5rem;
+    }
+    
+    .btn-create:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .results-table-container {
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        overflow: hidden;
+        animation: fadeIn 0.8s ease-out;
+        animation-delay: 0.2s;
+    }
+    
+    .results-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    
+    .results-table th {
+        background-color: var(--primary-color);
+        color: white;
+        font-weight: 500;
+        text-align: left;
+        padding: 1rem;
+        position: relative;
+    }
+    
+    .results-table th:first-child {
+        border-top-left-radius: var(--border-radius);
+    }
+    
+    .results-table th:last-child {
+        border-top-right-radius: var(--border-radius);
+    }
+    
+    .results-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+        vertical-align: middle;
+    }
+    
+    .results-table tbody tr {
+        transition: all var(--transition-speed);
+    }
+    
+    .results-table tbody tr:hover {
+        background-color: rgba(74, 107, 255, 0.05);
+        transform: translateX(5px);
+    }
+    
+    .results-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .results-table tbody tr:last-child td:first-child {
+        border-bottom-left-radius: var(--border-radius);
+    }
+    
+    .results-table tbody tr:last-child td:last-child {
+        border-bottom-right-radius: var(--border-radius);
+    }
+    
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .btn-edit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--warning-color);
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+        text-decoration: none;
+    }
+    
+    .btn-edit i {
+        margin-right: 0.25rem;
+    }
+    
+    .btn-edit:hover {
+        background-color: #e0a800;
+        transform: translateY(-2px);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-delete {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--danger-color);
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+    }
+    
+    .btn-delete i {
+        margin-right: 0.25rem;
+    }
+    
+    .btn-delete:hover {
+        background-color: #c82333;
+        transform: translateY(-2px);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        color: var(--gray-400);
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state p {
+        color: var(--gray-600);
+        font-size: 1.1rem;
+    }
+    
+    .search-filter {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+    
+    .search-filter input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+    }
+    
+    .search-filter input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(74, 107, 255, 0.25);
+    }
+    
+    .search-filter i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-500);
+    }
+    
+    .student-info {
+        font-weight: 600;
+        color: var(--primary-dark);
+    }
+    
+    .student-matricule {
+        display: inline-block;
+        font-family: monospace;
+        font-weight: 600;
+        background-color: var(--gray-200);
+        color: var(--gray-700);
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        margin-left: 0.5rem;
+        font-size: 0.85rem;
+    }
+    
+    .result-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.75rem;
+        border-radius: 30px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-right: 0.5rem;
+    }
+    
+    .result-badge.specialite {
+        background-color: var(--info-color);
+        color: white;
+    }
+    
+    .result-badge.niveau {
+        background-color: var(--primary-light);
+        color: white;
+    }
+    
+    .result-badge.annee {
+        background-color: var(--gray-700);
+        color: white;
+    }
+    
+    .result-badge.type {
+        background-color: var(--secondary-color);
+        color: white;
+    }
+    
+    .result-badge i {
+        margin-right: 0.25rem;
+    }
+    
+    .matiere-name {
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+        color: var(--primary-dark);
+    }
+    
+    .matiere-name i {
+        margin-right: 0.5rem;
+        color: var(--primary-color);
+    }
+    
+    .score-display {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.2rem;
+        padding: 0.5rem 1rem;
+        border-radius: var(--border-radius);
+        min-width: 60px;
+    }
+    
+    .score-excellent {
+        background-color: var(--success-color);
+        color: white;
+    }
+    
+    .score-good {
+        background-color: var(--info-color);
+        color: white;
+    }
+    
+    .score-average {
+        background-color: var(--warning-color);
+        color: white;
+    }
+    
+    .score-poor {
+        background-color: var(--danger-color);
+        color: white;
+    }
+    
+    .date-recorded {
+        display: flex;
+        align-items: center;
+        color: var(--gray-600);
+        font-size: 0.9rem;
+    }
+    
+    .date-recorded i {
+        margin-right: 0.5rem;
+        color: var(--gray-600);
+    }
+    
+    .filter-controls {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .filter-select {
+        flex: 1;
+        position: relative;
+    }
+    
+    .filter-select select {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--border-radius);
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236c757d' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 16px 12px;
+        transition: all var(--transition-speed);
+    }
+    
+    .filter-select select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(74, 107, 255, 0.25);
+    }
+    
+    .filter-select i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-500);
+    }
+    
+    @media (max-width: 992px) {
+        .results-table {
+            min-width: 1200px;
+        }
+        
+        .filter-controls {
+            flex-direction: column;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .btn-create {
+            align-self: flex-start;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <i class="fas fa-chart-bar"></i>
+        <h2>{{ _('Manage Student Results') }}</h2>
+    </div>
+    <a href="{{ url_for('admin.create_resultat') }}" class="btn btn-success btn-create">
+        <i class="fas fa-plus-circle"></i> {{ _('Add New Result') }}
+    </a>
+</div>
+
+<div class="results-table-container">
+    <div class="filter-controls">
+        <div class="search-filter">
+            <i class="fas fa-search"></i>
+            <input type="text" id="resultSearchInput" placeholder="{{ _('Search students, subjects, or scores...') }}" onkeyup="filterTable()">
+        </div>
+        
+        <div class="filter-select">
+            <i class="fas fa-graduation-cap"></i>
+            <select id="specialiteFilter" onchange="filterTable()">
+                <option value="">{{ _('All Specialties') }}</option>
+            </select>
+        </div>
+        
+        <div class="filter-select">
+            <i class="fas fa-layer-group"></i>
+            <select id="niveauFilter" onchange="filterTable()">
+                <option value="">{{ _('All Levels') }}</option>
+            </select>
+        </div>
+        
+        <div class="filter-select">
+            <i class="fas fa-book"></i>
+            <select id="matiereFilter" onchange="filterTable()">
+                <option value="">{{ _('All Subjects') }}</option>
+            </select>
+        </div>
+        
+        <div class="filter-select">
+            <i class="fas fa-tag"></i>
+            <select id="typeFilter" onchange="filterTable()">
+                <option value="">{{ _('All Types') }}</option>
+            </select>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="results-table" id="resultsTable">
+            <thead>
+                <tr>
+                    <th>{{ _('ID') }}</th>
+                    <th>{{ _('Student') }}</th>
+                    <th>{{ _('Academic Info') }}</th>
+                    <th>{{ _('Subject') }}</th>
+                    <th>{{ _('Type') }}</th>
+                    <th>{{ _('Score') }}</th>
+                    <th>{{ _('Date Recorded') }}</th>
+                    <th>{{ _('Actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in resultats %}
+                <tr class="fade-in" style="animation-delay: {{ loop.index0 * 0.02 }}s;">
+                    <td>{{ res.id }}</td>
+                    <td>
+                        <div class="student-info">
+                            {{ res.etudiant_nom }} {{ res.etudiant_prenom }}
+                            <span class="student-matricule">{{ res.matricule }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span class="result-badge specialite">
+                                <i class="fas fa-graduation-cap"></i>
+                                {{ res.specialite_nom }}
+                            </span>
+                            <span class="result-badge niveau">
+                                <i class="fas fa-layer-group"></i>
+                                {{ res.nom_niveau }}
+                            </span>
+                            <span class="result-badge annee">
+                                <i class="fas fa-calendar-alt"></i>
+                                {{ res.annee_scolaire }}
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="matiere-name">
+                            <i class="fas fa-book"></i>
+                            {{ res.nom_matiere }}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="result-badge type">
+                            <i class="fas fa-tag"></i>
+                            {{ res.nom_type }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="score-display 
+                            {% if res.note >= 16 %}score-excellent
+                            {% elif res.note >= 14 %}score-good
+                            {% elif res.note >= 10 %}score-average
+                            {% else %}score-poor{% endif %}">
+                            {{ "%.2f"|format(res.note) }}/20
+                        </div>
+                    </td>
+                    <td>
+                        <div class="date-recorded">
+                            <i class="fas fa-calendar-check"></i>
+                            {{ res.date_enregistrement.strftime("%Y-%m-%d %H:%M") if res.date_enregistrement else _('N/A') }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('admin.edit_resultat', resultat_id=res.id) }}" class="btn-edit">
+                                <i class="fas fa-edit"></i> {{ _('Edit') }}
+                            </a>
+                            <form action="{{ url_for('admin.delete_resultat', resultat_id=res.id) }}" method="POST" style="display: inline-block;" onsubmit="return confirmDelete(event)">
+                                <button type="submit" class="btn-delete">
+                                    <i class="fas fa-trash-alt"></i> {{ _('Delete') }}
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <i class="fas fa-chart-bar"></i>
+                            <h4>{{ _('No Results Found') }}</h4>
+                            <p>{{ _('No student results found in the system. Click the "Add New Result" button to add one.') }}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize animations
+        const tableRows = document.querySelectorAll('.results-table tbody tr');
+        tableRows.forEach((row, index) => {
+            row.style.opacity = 0;
+            setTimeout(() => {
+                row.style.opacity = 1;
+            }, 100 + (index * 20));
+        });
+        
+        // Populate filter dropdowns
+        populateFilters();
+    });
+    
+    // Populate filter dropdowns from table data
+    function populateFilters() {
+        const table = document.getElementById('resultsTable');
+        const rows = table.getElementsByTagName('tr');
+        
+        // Skip if this is the empty state
+        if (rows.length <= 2 && rows[1].getElementsByTagName('td')[0].colSpan > 1) return;
+        
+        const specialites = new Set();
+        const niveaux = new Set();
+        const matieres = new Set();
+        const types = new Set();
+        
+        // Start from 1 to skip header row
+        for (let i = 1; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName('td');
+            
+            // Skip if this is the empty state row
+            if (cells.length === 1 && cells[0].colSpan > 1) continue;
+            
+            // Academic info is in cell 2
+            if (cells[2]) {
+                const badges = cells[2].getElementsByClassName('result-badge');
+                
+                if (badges.length >= 3) {
+                    // Specialite is first badge
+                    specialites.add(badges[0].textContent.trim());
+                    
+                    // Niveau is second badge
+                    niveaux.add(badges[1].textContent.trim());
+                }
+            }
+            
+            // Subject is in cell 3
+            if (cells[3]) {
+                matieres.add(cells[3].textContent.trim());
+            }
+            
+            // Type is in cell 4
+            if (cells[4]) {
+                types.add(cells[4].textContent.trim());
+            }
+        }
+        
+        // Populate specialite filter
+        const specialiteFilter = document.getElementById('specialiteFilter');
+        Array.from(specialites).sort().forEach(specialite => {
+            const option = document.createElement('option');
+            option.value = specialite;
+            option.textContent = specialite;
+            specialiteFilter.appendChild(option);
+        });
+        
+        // Populate niveau filter
+        const niveauFilter = document.getElementById('niveauFilter');
+        Array.from(niveaux).sort().forEach(niveau => {
+            const option = document.createElement('option');
+            option.value = niveau;
+            option.textContent = niveau;
+            niveauFilter.appendChild(option);
+        });
+        
+        // Populate matiere filter
+        const matiereFilter = document.getElementById('matiereFilter');
+        Array.from(matieres).sort().forEach(matiere => {
+            const option = document.createElement('option');
+            option.value = matiere;
+            option.textContent = matiere;
+            matiereFilter.appendChild(option);
+        });
+        
+        // Populate type filter
+        const typeFilter = document.getElementById('typeFilter');
+        Array.from(types).sort().forEach(type => {
+            const option = document.createElement('option');
+            option.value = type;
+            option.textContent = type;
+            typeFilter.appendChild(option);
+        });
+    }
+    
+    // Filter table function
+    function filterTable() {
+        const input = document.getElementById('resultSearchInput');
+        const filter = input.value.toUpperCase();
+        const specialiteFilter = document.getElementById('specialiteFilter').value;
+        const niveauFilter = document.getElementById('niveauFilter').value;
+        const matiereFilter = document.getElementById('matiereFilter').value;
+        const typeFilter = document.getElementById('typeFilter').value;
+        
+        const table = document.getElementById('resultsTable');
+        const rows = table.getElementsByTagName('tr');
+        
+        for (let i = 1; i < rows.length; i++) {
+            let found = true;
+            const cells = rows[i].getElementsByTagName('td');
+            
+            // Skip if this is the empty state row
+            if (cells.length === 1 && cells[0].colSpan > 1) continue;
+            
+            // Text search
+            if (filter) {
+                let textFound = false;
+                for (let j = 0; j < cells.length; j++) {
+                    const cell = cells[j];
+                    if (cell) {
+                        const text = cell.textContent || cell.innerText;
+                        if (text.toUpperCase().indexOf(filter) > -1) {
+                            textFound = true;
+                            break;
+                        }
+                    }
+                }
+                found = found && textFound;
+            }
+            
+            // Specialite filter
+            if (specialiteFilter && cells[2]) {
+                const badges = cells[2].getElementsByClassName('result-badge');
+                if (badges.length >= 1) {
+                    found = found && badges[0].textContent.trim().indexOf(specialiteFilter) > -1;
+                }
+            }
+            
+            // Niveau filter
+            if (niveauFilter && cells[2]) {
+                const badges = cells[2].getElementsByClassName('result-badge');
+                if (badges.length >= 2) {
+                    found = found && badges[1].textContent.trim().indexOf(niveauFilter) > -1;
+                }
+            }
+            
+            // Matiere filter
+            if (matiereFilter && cells[3]) {
+                found = found && cells[3].textContent.trim().indexOf(matiereFilter) > -1;
+            }
+            
+            // Type filter
+            if (typeFilter && cells[4]) {
+                found = found && cells[4].textContent.trim().indexOf(typeFilter) > -1;
+            }
+            
+            if (found) {
+                rows[i].style.display = '';
+            } else {
+                rows[i].style.display = 'none';
+            }
+        }
+    }
+    
+    // Confirm delete function
+    function confirmDelete(event) {
+        return confirm('{{ _("Are you sure you want to delete this result? This action cannot be undone.") }}');
+    }
+</script>
+{% endblock %}

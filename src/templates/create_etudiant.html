@@ -1,0 +1,720 @@
+{% extends "base.html" %}
+{% block title %}Create Student - Admin Panel{% endblock %}
+
+{% block styles %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #f5f7ff 0%, #e2e7ff 100%);
+        border-radius: 12px;
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    .page-header-left {
+        display: flex;
+        align-items: center;
+    }
+    
+    .page-header i {
+        font-size: 2rem;
+        margin-right: 1rem;
+        color: #4a6bff;
+    }
+    
+    .page-header h2 {
+        margin-bottom: 0;
+        color: #2c3e50;
+        font-weight: 700;
+    }
+    
+    .form-container {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        animation: fadeIn 0.8s ease-out;
+        animation-delay: 0.2s;
+    }
+    
+    .upload-section {
+        background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+        border: 2px dashed #28a745;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .upload-section:hover {
+        border-color: #20c997;
+        background: linear-gradient(135deg, #d4edda 0%, #e8f5e8 100%);
+        transform: translateY(-2px);
+    }
+    
+    .upload-section .icon {
+        font-size: 3rem;
+        color: #28a745;
+        margin-bottom: 1rem;
+    }
+    
+    .upload-section h4 {
+        color: #155724;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .upload-section p {
+        color: #155724;
+        margin-bottom: 1.5rem;
+        opacity: 0.8;
+    }
+    
+    .btn-excel-upload {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(40, 167, 69, 0.3);
+    }
+    
+    .btn-excel-upload:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+    }
+    
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 2rem 0;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #dee2e6;
+    }
+    
+    .divider span {
+        padding: 0 1rem;
+        color: #6c757d;
+        font-weight: 500;
+        background: white;
+    }
+    
+    .form-group label {
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-control {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #4a6bff;
+        box-shadow: 0 0 0 0.2rem rgba(74, 107, 255, 0.25);
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #4a6bff 0%, #6c5ce7 100%);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(74, 107, 255, 0.3);
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+    
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+    
+    .modal-header {
+        background: linear-gradient(135deg, #4a6bff 0%, #6c5ce7 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        border-bottom: none;
+    }
+    
+    .modal-title {
+        font-weight: 600;
+    }
+    
+    .btn-close {
+        filter: invert(1);
+    }
+    
+    .excel-structure {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin: 1rem 0;
+    }
+    
+    .excel-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+    
+    .excel-table th,
+    .excel-table td {
+        border: 1px solid #dee2e6;
+        padding: 0.5rem;
+        text-align: left;
+        font-size: 0.875rem;
+    }
+    
+    .excel-table th {
+        background-color: #e9ecef;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .excel-table tbody tr:nth-child(even) {
+        background-color: #f8f9fa;
+    }
+    
+    .requirements-list {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0 8px 8px 0;
+    }
+    
+    .requirements-list ul {
+        margin-bottom: 0;
+        padding-left: 1.2rem;
+    }
+    
+    .requirements-list li {
+        margin-bottom: 0.3rem;
+        color: #856404;
+    }
+    
+    .upload-area {
+        border: 2px dashed #4a6bff;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        margin: 1rem 0;
+        background: #f8f9ff;
+        transition: all 0.3s ease;
+    }
+    
+    .upload-area:hover {
+        border-color: #6c5ce7;
+        background: #f0f2ff;
+    }
+    
+    .upload-area.dragover {
+        border-color: #28a745;
+        background: #d4edda;
+    }
+    
+    .file-input {
+        display: none;
+    }
+    
+    .upload-text {
+        color: #6c757d;
+        margin-bottom: 1rem;
+    }
+    
+    .progress {
+        height: 8px;
+        border-radius: 4px;
+        background-color: #e9ecef;
+        margin-top: 1rem;
+        display: none;
+    }
+    
+    .progress-bar {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .form-container {
+            padding: 1rem;
+        }
+        
+        .upload-section {
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <i class="fas fa-user-plus"></i>
+        <h2>Create New Student (Étudiant)</h2>
+    </div>
+    <a href="{{ url_for('admin.manage_etudiants') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Students
+    </a>
+</div>
+
+<div class="form-container">
+    <!-- Excel Upload Section -->
+    <div class="upload-section">
+        <div class="icon">
+            <i class="fas fa-file-excel"></i>
+        </div>
+        <h4>Bulk Import Students from Excel</h4>
+        <p>Import multiple students at once using an Excel file</p>
+        <button type="button" class="btn btn-excel-upload" data-bs-toggle="modal" data-bs-target="#excelUploadModal">
+            <i class="fas fa-upload"></i> Upload Excel File
+        </button>
+    </div>
+    
+    <div class="divider">
+        <span>OR</span>
+    </div>
+    
+    <!-- Individual Student Form -->
+    <h4 class="mb-3"><i class="fas fa-user"></i> Add Individual Student</h4>
+    <form method="POST" action="{{ url_for('admin.create_etudiant') }}">
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="matricule">Matricule (Student ID)</label>
+                <input type="text" class="form-control" id="matricule" name="matricule" required>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="nni">NNI (National Identification Number)</label>
+                <input type="text" class="form-control" id="nni" name="nni" required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="nom">Last Name (Nom)</label>
+                <input type="text" class="form-control" id="nom" name="nom" required>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="prenom">First Name (Prénom)</label>
+                <input type="text" class="form-control" id="prenom" name="prenom" required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="email">Email</label>
+                <input type="email" class="form-control" id="email" name="email_etudiant">
+            </div>
+            <div class="form-group col-md-6">
+                <label for="telephone">Telephone (Optional)</label>
+                <input type="text" class="form-control" id="telephone" name="telephone_etudiant">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="date_naissance">Date of Birth</label>
+                <input type="date" class="form-control" id="date_naissance" name="date_naissance">
+            </div>
+            <div class="form-group col-md-6">
+                <label for="lieu_naissance">Place of Birth (Optional)</label>
+                <input type="text" class="form-control" id="lieu_naissance" name="lieu_naissance">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="niveau_id">Level (Niveau)</label>
+                <select class="form-control" id="niveau_id" name="niveau_id" required>
+                    <option value="" disabled selected>Select Level</option>
+                    {% for niveau in niveaux %}
+                    <option value="{{ niveau.id }}">{{ niveau.nom_niveau }} ({{ niveau.annee }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="specialite_id">Speciality (Optional)</label>
+                <select class="form-control" id="specialite_id" name="specialite_id">
+                    <option value="" selected>Select Speciality (if applicable)</option>
+                    {% for specialite in specialites %}
+                    <option value="{{ specialite.id }}">{{ specialite.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group text-right">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Create Student
+            </button>
+            <a href="{{ url_for('admin.manage_etudiants') }}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Excel Upload Modal -->
+<div class="modal fade" id="excelUploadModal" tabindex="-1" aria-labelledby="excelUploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="excelUploadModalLabel">
+                    <i class="fas fa-file-excel"></i> Excel File Upload Instructions
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="step1" class="upload-step">
+                    <h5><i class="fas fa-info-circle text-primary"></i> Excel File Structure</h5>
+                    <p>Your Excel file must follow this exact structure:</p>
+                    
+                    <div class="excel-structure">
+                        <h6>Required Columns (in this order):</h6>
+                        <table class="excel-table">
+                            <thead>
+                                <tr>
+                                    <th>A</th>
+                                    <th>B</th>
+                                    <th>C</th>
+                                    <th>D</th>
+                                    <th>E</th>
+                                    <th>F</th>
+                                    <th>G</th>
+                                    <th>H</th>
+                                    <th>I</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>matricule</strong></td>
+                                    <td><strong>nni</strong></td>
+                                    <td><strong>nom</strong></td>
+                                    <td><strong>prenom</strong></td>
+                                    <td><strong>email_etudiant</strong></td>
+                                    <td><strong>telephone_etudiant</strong></td>
+                                    <td><strong>date_naissance</strong></td>
+                                    <td><strong>lieu_naissance</strong></td>
+                                    <td><strong>niveau_id</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>STU001</td>
+                                    <td>1234567890</td>
+                                    <td>Dupont</td>
+                                    <td>Jean</td>
+                                    <td>jean@email.com</td>
+                                    <td>12345678</td>
+                                    <td>2000-01-15</td>
+                                    <td>Paris</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>STU002</td>
+                                    <td>0987654321</td>
+                                    <td>Martin</td>
+                                    <td>Marie</td>
+                                    <td>marie@email.com</td>
+                                    <td>87654321</td>
+                                    <td>1999-12-25</td>
+                                    <td>Lyon</td>
+                                    <td>2</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="requirements-list">
+                        <h6><i class="fas fa-exclamation-triangle text-warning"></i> Important Requirements:</h6>
+                        <ul>
+                            <li><strong>First row must contain exact column headers</strong> as shown above</li>
+                            <li><strong>matricule</strong> and <strong>nni</strong> must be unique</li>
+                            <li><strong>nom</strong>, <strong>prenom</strong>, <strong>matricule</strong>, <strong>nni</strong>, and <strong>niveau_id</strong> are required</li>
+                            <li><strong>date_naissance</strong> format: YYYY-MM-DD (e.g., 2000-01-15)</li>
+                            <li><strong>niveau_id</strong> must be a valid level ID from your system</li>
+                            <li><strong>Email format</strong> must be valid (e.g., user@domain.com)</li>
+                            <li>Save the file as <strong>.xlsx</strong> or <strong>.xls</strong> format</li>
+                            <li>Remove any empty rows between data</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="button" class="btn btn-primary" onclick="showStep2()">
+                            <i class="fas fa-arrow-right"></i> Next: Upload File
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="step2" class="upload-step" style="display: none;">
+                    <h5><i class="fas fa-cloud-upload-alt text-success"></i> Upload Your Excel File</h5>
+                    
+                    <form id="excelUploadForm" enctype="multipart/form-data">
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-text">
+                                <i class="fas fa-file-excel fa-3x text-success mb-3"></i>
+                                <h5>Drag and drop your Excel file here</h5>
+                                <p>or click to browse</p>
+                            </div>
+                            <input type="file" id="excelFile" name="excel_file" class="file-input" accept=".xlsx,.xls">
+                            <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('excelFile').click()">
+                                <i class="fas fa-folder-open"></i> Browse Files
+                            </button>
+                        </div>
+                        
+                        <div class="progress" id="uploadProgress">
+                            <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        
+                        <div id="fileInfo" style="display: none;" class="mt-3">
+                            <div class="alert alert-info">
+                                <i class="fas fa-file"></i> <span id="fileName"></span>
+                                <span class="float-right" id="fileSize"></span>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-3">
+                        <button type="button" class="btn btn-secondary" onclick="showStep1()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-success" id="uploadBtn" disabled onclick="uploadExcel()">
+                            <i class="fas fa-upload"></i> Upload Students
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Modal step navigation
+    function showStep1() {
+        document.getElementById('step1').style.display = 'block';
+        document.getElementById('step2').style.display = 'none';
+    }
+    
+    function showStep2() {
+        document.getElementById('step1').style.display = 'none';
+        document.getElementById('step2').style.display = 'block';
+    }
+    
+    // File upload handling
+    document.addEventListener('DOMContentLoaded', function() {
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('excelFile');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+        
+        // File input change
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+        
+        function handleFileSelect(file) {
+            // Validate file type
+            if (!file.name.toLowerCase().match(/\.(xlsx|xls)$/)) {
+                alert('Please select a valid Excel file (.xlsx or .xls)');
+                return;
+            }
+            
+            // Show file info
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.style.display = 'block';
+            uploadBtn.disabled = false;
+            
+            // Store file for upload
+            uploadArea.dataset.file = file.name;
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    });
+    
+    // Upload function
+    // Upload function - replace the existing uploadExcel function in your HTML
+function uploadExcel() {
+    const fileInput = document.getElementById('excelFile');
+    const uploadProgress = document.getElementById('uploadProgress');
+    const progressBar = uploadProgress.querySelector('.progress-bar');
+    const uploadBtn = document.getElementById('uploadBtn');
+    
+    if (!fileInput.files.length) {
+        alert('Please select a file first');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('excel_file', fileInput.files[0]);
+    
+    // Show progress bar and disable button
+    uploadProgress.style.display = 'block';
+    progressBar.style.width = '0%';
+    uploadBtn.disabled = true;
+    uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+    
+    // Simulate initial progress
+    progressBar.style.width = '10%';
+    
+    // Actual upload using fetch
+    fetch('/admin/upload_students_excel', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        progressBar.style.width = '90%';
+        return response.json();
+    })
+    .then(data => {
+        progressBar.style.width = '100%';
+        
+        setTimeout(() => {
+            if (data.success) {
+                // Show success message
+                let message = data.message;
+                if (data.errors && data.errors.length > 0) {
+                    message += '\n\nSome errors occurred:\n';
+                    data.errors.forEach((error, index) => {
+                        if (index < 5) { // Show only first 5 errors
+                            message += '• ' + error + '\n';
+                        }
+                    });
+                    if (data.total_errors > 5) {
+                        message += `... and ${data.total_errors - 5} more errors`;
+                    }
+                }
+                
+                alert(message);
+                
+                // Close modal and refresh page
+                const modal = bootstrap.Modal.getInstance(document.getElementById('excelUploadModal'));
+                modal.hide();
+                setTimeout(() => {
+                    location.reload(); // Refresh page to show new students
+                }, 500);
+            } else {
+                // Show error message
+                let errorMessage = 'Upload failed: ' + data.message;
+                if (data.errors && data.errors.length > 0) {
+                    errorMessage += '\n\nErrors found:\n';
+                    data.errors.forEach((error, index) => {
+                        if (index < 5) { // Show only first 5 errors
+                            errorMessage += '• ' + error + '\n';
+                        }
+                    });
+                    if (data.total_errors > 5) {
+                        errorMessage += `... and ${data.total_errors - 5} more errors`;
+                    }
+                }
+                alert(errorMessage);
+            }
+            
+            // Reset button
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Students';
+            uploadProgress.style.display = 'none';
+        }, 500);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        progressBar.style.width = '100%';
+        
+        setTimeout(() => {
+            alert('Upload failed. Please check your internet connection and try again.');
+            
+            // Reset button
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Students';
+            uploadProgress.style.display = 'none';
+        }, 500);
+    });
+}
+    // Reset modal when closed
+    document.getElementById('excelUploadModal').addEventListener('hidden.bs.modal', function () {
+        showStep1();
+        document.getElementById('excelFile').value = '';
+        document.getElementById('fileInfo').style.display = 'none';
+        document.getElementById('uploadBtn').disabled = true;
+        document.getElementById('uploadProgress').style.display = 'none';
+    });
+</script>
+{% endblock %}

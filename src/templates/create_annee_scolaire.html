@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Create School Year - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Create New School Year</h2>
+<hr>
+<form method="POST" action="{{ url_for("admin.create_annee_scolaire") }}">
+    <div class="form-group">
+        <label for="annee">School Year (e.g., 2023 or 2023-2024)</label>
+        <input type="number" class="form-control" id="annee" name="annee" placeholder="YYYY" required>
+    </div>
+    <div class="form-group form-check">
+        <input type="checkbox" class="form-check-input" id="current" name="current">
+        <label class="form-check-label" for="current">Set as Current School Year</label>
+        <small class="form-text text-muted">If checked, any other year currently marked as current will be unset.</small>
+    </div>
+    <button type="submit" class="btn btn-success">Create School Year</button>
+    <a href="{{ url_for("admin.manage_annees_scolaires") }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

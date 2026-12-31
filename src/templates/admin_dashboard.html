@@ -1,0 +1,675 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Admin Dashboard') }} - {{ super() }}{% endblock %}
+
+{% block styles %}
+<style>
+    .admin-welcome {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: var(--border-radius);
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--box-shadow);
+        position: relative;
+        overflow: hidden;
+        color: white;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    .admin-welcome::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+    
+    .admin-welcome h1 {
+        color: white;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .admin-welcome .lead {
+        font-size: 1.25rem;
+        color: rgba(255,255,255,0.9);
+        margin-bottom: 1.5rem;
+    }
+    
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        padding: 2rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--primary-color);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    
+    .stat-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1.5rem;
+        font-size: 1.8rem;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .stat-icon.primary {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+    
+    .stat-icon.success {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+    
+    .stat-icon.warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+    
+    .stat-icon.info {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    }
+    
+    .stat-icon.purple {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    }
+    
+    .stat-content h3 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #1f2937;
+    }
+    
+    .stat-content p {
+        color: #6b7280;
+        margin: 0;
+        font-weight: 500;
+    }
+    
+    .chart-container {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+        position: relative;
+        height: 100%;
+    }
+    
+    .chart-wrapper {
+        position: relative;
+        height: 250px;
+    }
+    
+    .chart-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f3f4f6;
+    }
+    
+    .chart-header h4 {
+        color: #1f2937;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+    
+    .chart-header i {
+        margin-right: 0.5rem;
+        color: var(--primary-color);
+    }
+    
+    .admin-card {
+        height: 100%;
+        transition: all 0.3s ease;
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .admin-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    
+    .admin-card .card-header {
+        background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+        border-bottom: 1px solid #e2e8f0;
+        border-radius: 15px 15px 0 0 !important;
+        padding: 1.5rem;
+    }
+    
+    .admin-card .card-header h5 {
+        color: #1f2937;
+        font-weight: 600;
+    }
+    
+    .admin-card .card-header i {
+        color: var(--primary-color);
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+    }
+    
+    .progress-container {
+        margin: 1rem 0;
+    }
+    
+    .progress {
+        height: 8px;
+        border-radius: 20px;
+        background: #f3f4f6;
+    }
+    
+    .progress-bar {
+        border-radius: 20px;
+        transition: width 1s ease;
+    }
+    
+    .metric-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .metric-item:last-child {
+        border-bottom: none;
+    }
+    
+    .metric-label {
+        font-weight: 500;
+        color: #4b5563;
+    }
+    
+    .metric-value {
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+    
+    @media (max-width: 768px) {
+        .admin-welcome {
+            padding: 1.5rem;
+        }
+        
+        .dashboard-stats {
+            grid-template-columns: 1fr;
+        }
+        
+        .stat-card {
+            padding: 1.5rem;
+        }
+        
+        .chart-container {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-welcome">
+    <h1 class="display-4">{{ _('Welcome,') }} {{ username }}!</h1>
+    <p class="lead">{{ _('Admin Dashboard - Result Management System') }}</p>
+    <hr class="my-4" style="border-color: rgba(255,255,255,0.3);">
+    <p>{{ _('Current Academic Year:') }} <strong>{{ current_year|default('2024-2025') }}</strong></p>
+</div>
+
+<!-- Enhanced Dashboard Stats -->
+<div class="dashboard-stats">
+    <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+        <div class="stat-icon primary">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ user_count|default('0') }}</h3>
+            <p>{{ _('Total Users') }}</p>
+        </div>
+    </div>
+    
+    <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+        <div class="stat-icon success">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ student_count|default('0') }}</h3>
+            <p>{{ _('Students') }}</p>
+        </div>
+    </div>
+    
+    <div class="stat-card fade-in" style="animation-delay: 0.3s;">
+        <div class="stat-icon info">
+            <i class="fas fa-book"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ subject_count|default('0') }}</h3>
+            <p>{{ _('Subjects') }}</p>
+        </div>
+    </div>
+    
+    <div class="stat-card fade-in" style="animation-delay: 0.4s;">
+        <div class="stat-icon warning">
+            <i class="fas fa-chart-bar"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ result_count|default('0') }}</h3>
+            <p>{{ _('Results Published') }}</p>
+        </div>
+    </div>
+    
+    <div class="stat-card fade-in" style="animation-delay: 0.5s;">
+        <div class="stat-icon purple">
+            <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ professor_count|default('0') }}</h3>
+            <p>{{ _('Professors') }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4><i class="fas fa-graduation-cap"></i>{{ _('Students by Speciality') }}</h4>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="specialityChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4><i class="fas fa-chart-pie"></i>{{ _('Grade Distribution') }}</h4>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="gradeChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4><i class="fas fa-chart-line"></i>{{ _('Results Trend (Last 6 Months)') }}</h4>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4><i class="fas fa-eye"></i>{{ _('Results Viewing Status') }}</h4>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="viewStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Management Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-4">
+        <div class="card admin-card slide-in-left" style="animation-delay: 0.5s;">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users-cog"></i>{{ _('User Management') }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ _('Create, view, edit, and delete admin and professor accounts.') }}</p>
+                <div class="btn-group">
+                    <a href="{{ url_for('admin.manage_users') }}" class="btn btn-primary mb-2">
+                        <i class="fas fa-users"></i> {{ _('Manage Users') }}
+                    </a>
+                    <a href="{{ url_for('admin.create_user') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus"></i> {{ _('Add New User') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card admin-card slide-in-left" style="animation-delay: 0.6s;">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-university"></i>{{ _('Academic Structure') }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ _('Manage school years, specialities, levels, semesters, and subjects.') }}</p>
+                <div class="btn-group">
+                    <a href="{{ url_for('admin.manage_annees_scolaires') }}" class="btn btn-info btn-sm mb-1">
+                        <i class="fas fa-calendar-alt"></i> {{ _('School Years') }}
+                    </a>
+                    <a href="{{ url_for('admin.manage_specialites') }}" class="btn btn-info btn-sm mb-1">
+                        <i class="fas fa-tags"></i> {{ _('Specialities') }}
+                    </a>
+                    <a href="{{ url_for('admin.manage_niveaux') }}" class="btn btn-info btn-sm mb-1">
+                        <i class="fas fa-layer-group"></i> {{ _('Levels') }}
+                    </a>
+                    <a href="{{ url_for('admin.manage_matieres') }}" class="btn btn-info btn-sm">
+                        <i class="fas fa-book"></i> {{ _('Subjects') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card admin-card slide-in-left" style="animation-delay: 0.7s;">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-graduation-cap"></i>{{ _('Student & Result Data') }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ _('Manage student profiles, result publications, and individual scores.') }}</p>
+                <div class="btn-group">
+                    <a href="{{ url_for('admin.manage_etudiants') }}" class="btn btn-success mb-2">
+                        <i class="fas fa-user-graduate"></i> {{ _('Manage Students') }}
+                    </a>
+                    <a href="{{ url_for('admin.manage_resultats') }}" class="btn btn-warning">
+                        <i class="fas fa-chart-bar"></i> {{ _('Manage Results') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Students & Subject Performance -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-4">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4><i class="fas fa-trophy"></i>{{ _('Top Performing Students') }}</h4>
+            </div>
+            <div id="topStudentsList">
+                {% if top_students %}
+                    {% for student in top_students %}
+                    <div class="metric-item">
+                        <div>
+                            <span class="metric-label">{{ student.student_name }}</span>
+                            <small class="text-muted d-block">{{ student.speciality }}</small>
+                        </div>
+                        <span class="metric-value">{{ student.avg_score }}/20</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-center text-muted">{{ _('No student data available') }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h4><i class="fas fa-chart-bar"></i>{{ _('Subject Average Scores') }}</h4>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="subjectChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Section -->
+<div class="card mt-4 fade-in" style="animation-delay: 0.8s;">
+    <div class="card-header" style="background: linear-gradient(135deg, #f8fafc, #e2e8f0);">
+        <h5 class="mb-0">
+            <i class="fas fa-history me-2" style="color: var(--primary-color);"></i>{{ _('Recent Activity') }}
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>{{ _('Date') }}</th>
+                        <th>{{ _('Professor') }}</th>
+                        <th>{{ _('Action') }}</th>
+                        <th>{{ _('Details') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if recent_activities %}
+                        {% for activity in recent_activities %}
+                            <tr>
+                                <td>{{ activity.date }}</td>
+                                <td>{{ activity.user }}</td>
+                                <td><span class="badge bg-primary">{{ activity.action }}</span></td>
+                                <td>{{ activity.details }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center">{{ _('No recent activity to display') }}</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Chart.js configuration
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#6b7280';
+        
+        // Speciality Distribution Chart
+        const specialityCtx = document.getElementById('specialityChart').getContext('2d');
+        new Chart(specialityCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ chart_data.speciality_labels|tojson }},
+                datasets: [{
+                    data: {{ chart_data.speciality_data|tojson }},
+                    backgroundColor: [
+                        '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20 }
+                    }
+                }
+            }
+        });
+        
+        // Grade Distribution Chart
+        const gradeCtx = document.getElementById('gradeChart').getContext('2d');
+        new Chart(gradeCtx, {
+            type: 'pie',
+            data: {
+                labels: {{ chart_data.grade_labels|tojson }},
+                datasets: [{
+                    data: {{ chart_data.grade_data|tojson }},
+                    backgroundColor: [
+                        '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#6b7280', '#8b5cf6'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 15 }
+                    }
+                }
+            }
+        });
+        
+        // Monthly Trends Chart
+        const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+        new Chart(trendsCtx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_data.monthly_labels|tojson }},
+                datasets: [{
+                    label: '{{ _("Results Published") }}',
+                    data: {{ chart_data.monthly_data|tojson }},
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#4f46e5',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: { beginAtZero: true }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        
+        // View Status Chart
+        const viewCtx = document.getElementById('viewStatusChart').getContext('2d');
+        new Chart(viewCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ chart_data.view_labels|tojson }},
+                datasets: [{
+                    data: {{ chart_data.view_data|tojson }},
+                    backgroundColor: [
+                        '#10b981', '#6b7280'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 15 }
+                    }
+                }
+            }
+        });
+        
+        // Subject Performance Chart
+        const subjectCtx = document.getElementById('subjectChart').getContext('2d');
+        new Chart(subjectCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ chart_data.subject_labels|tojson }},
+                datasets: [{
+                    label: '{{ _("Average Score") }}',
+                    data: {{ chart_data.subject_data|tojson }},
+                    backgroundColor: 'rgba(79, 70, 229, 0.7)',
+                    borderColor: '#4f46e5',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 20,
+                        ticks: {
+                            stepSize: 5
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        
+        // Initialize animations
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.opacity = 0;
+            setTimeout(() => {
+                card.style.opacity = 1;
+            }, 100 + (index * 100));
+        });
+    });
+</script>
+{% endblock %}

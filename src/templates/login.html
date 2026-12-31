@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Login') }} - {{ _('Result Management System') }}{% endblock %}
+
+{% block styles %}
+<style>
+    .login-page {
+        min-height: calc(100vh - 300px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .login-card {
+        max-width: 450px;
+        width: 100%;
+        overflow: hidden;
+        border-radius: var(--border-radius);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        animation: fadeInUp 1s ease-out;
+    }
+    
+    .login-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .login-header i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+    
+    .login-body {
+        padding: 2.5rem;
+        background-color: white;
+    }
+    
+    .form-floating {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-floating label {
+        color: var(--gray-600);
+    }
+    
+    .password-field {
+        position: relative;
+    }
+    
+    .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 15px;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: var(--gray-600);
+        z-index: 10;
+    }
+    
+    .login-btn {
+        width: 100%;
+        padding: 0.8rem;
+        margin-top: 1rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .forgot-password {
+        text-align: center;
+        margin-top: 1.5rem;
+    }
+    
+    .forgot-password a {
+        color: var(--primary-color);
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+    
+    .forgot-password a:hover {
+        color: var(--primary-dark);
+        text-decoration: underline;
+    }
+    
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="login-card fade-in">
+        <div class="login-header">
+            <i class="fas fa-user-circle"></i>
+            <h2>{{ _('Welcome Back') }}</h2>
+            <p>{{ _('Please login to access your account') }}</p>
+        </div>
+        <div class="login-body">
+            <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="username" name="username" placeholder="{{ _('Username') }}" required>
+                    <label for="username">{{ _('Username') }}</label>
+                </div>
+                
+                <div class="form-floating password-field">
+                    <input type="password" class="form-control" id="password" name="password" placeholder="{{ _('Password') }}" required>
+                    <label for="password">{{ _('Password') }}</label>
+                    <span class="password-toggle" onclick="togglePasswordVisibility('password')">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="rememberMe" name="remember_me">
+                    <label class="form-check-label" for="rememberMe">
+                        {{ _('Remember me') }}
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary login-btn">
+                    <i class="fas fa-sign-in-alt me-2"></i> {{ _('Login') }}
+                </button>
+                
+                <div class="forgot-password">
+                    <a href="#">{{ _('Forgot your password?') }}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add animation to form elements
+        const formElements = document.querySelectorAll('.form-floating, .form-check, .login-btn');
+        formElements.forEach((element, index) => {
+            element.classList.add('slide-in-left');
+            element.style.animationDelay = `${0.2 + (index * 0.1)}s`;
+        });
+        
+        // Focus on username field
+        document.getElementById('username').focus();
+        
+        // Form submission animation
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const submitButton = document.querySelector('.login-btn');
+            addButtonLoader(submitButton, "{{ _('Logging in...') }}");
+        });
+    });
+</script>
+{% endblock %}

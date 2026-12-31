@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Student - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Edit Student: {{ etudiant.nom }} {{ etudiant.prenom }} (Matricule: {{ etudiant.matricule }})</h2>
+<hr>
+<form method="POST" action="{{ url_for("admin.edit_etudiant", etudiant_id=etudiant.id) }}">
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label for="matricule">Matricule (Student ID) - Cannot be changed</label>
+            <input type="text" class="form-control" id="matricule_display" name="matricule_display" value="{{ etudiant.matricule }}" readonly>
+        </div>
+        <div class="form-group col-md-6">
+            <label for="nni">NNI (National Identification Number)</label>
+            <input type="text" class="form-control" id="nni" name="nni" value="{{ etudiant.nni }}" required>
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label for="nom">Last Name (Nom)</label>
+            <input type="text" class="form-control" id="nom" name="nom" value="{{ etudiant.nom }}" required>
+        </div>
+        <div class="form-group col-md-6">
+            <label for="prenom">First Name (Prénom)</label>
+            <input type="text" class="form-control" id="prenom" name="prenom" value="{{ etudiant.prenom }}" required>
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label for="email">Email</label>
+            <input type="email" class="form-control" id="email" name="email" value="{{ etudiant.email }}" required>
+        </div>
+        <div class="form-group col-md-6">
+            <label for="telephone">Telephone (Optional)</label>
+            <input type="text" class="form-control" id="telephone" name="telephone" value="{{ etudiant.telephone if etudiant.telephone }}">
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="date_naissance">Date of Birth (Optional)</label>
+        <input type="date" class="form-control" id="date_naissance" name="date_naissance" value="{{ etudiant.date_naissance.strftime("%Y-%m-%d") if etudiant.date_naissance else "" }}">
+    </div>
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label for="niveau_id">Level (Niveau)</label>
+            <select class="form-control" id="niveau_id" name="niveau_id" required>
+                {% for niveau in niveaux %}
+                <option value="{{ niveau.id }}" {% if niveau.id == etudiant.niveau_id %}selected{% endif %}>{{ niveau.nom_niveau }} ({{ niveau.annee }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group col-md-6">
+            <label for="specialite_id">Speciality (Optional, if applicable)</label>
+            <select class="form-control" id="specialite_id" name="specialite_id">
+                <option value="" {% if not etudiant.specialite_id %}selected{% endif %}>Select Speciality (if applicable)</option>
+                {% for specialite in specialites %}
+                <option value="{{ specialite.id }}" {% if specialite.id == etudiant.specialite_id %}selected{% endif %}>{{ specialite.name }} ({{ specialite.code }})</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for("admin.manage_etudiants") }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result Notification</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .header {
+            background-color: #4a69bd;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background-color: white;
+            padding: 30px;
+            border-left: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+        }
+        .footer {
+            background-color: #f1f2f6;
+            padding: 15px;
+            text-align: center;
+            font-size: 0.8em;
+            color: #777;
+            border-radius: 0 0 5px 5px;
+            border: 1px solid #ddd;
+        }
+        .code-box {
+            background-color: #f8f9fa;
+            border: 2px dashed #4a69bd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #4a69bd;
+            letter-spacing: 2px;
+        }
+        .result-info {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f1f2f6;
+            border-radius: 5px;
+        }
+        .result-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #4a69bd;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .expiry-info {
+            margin-top: 20px;
+            font-style: italic;
+            color: #e74c3c;
+        }
+        /* default (unvisited) links */
+a {
+  color: #ffffff;  
+}
+
+/* visited links */
+a:visited {
+  color: #551a8b;  
+}
+
+/* link when the mouse is over it */
+a:hover {
+  color: #ff6600;  
+}
+
+/* link while it’s being clicked */
+a:active {
+  color: #cc0000;  
+}
+a {
+  font-weight: bold;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Result Notification</h1>
+        </div>
+        <div class="content">
+            <p>Dear {{student_name}},</p>
+            
+            <p>A new result for the subject <strong>{{subject_name}}</strong> has been published.</p>
+            
+            <div class="result-info">
+                <p>Your score is:  <span class="result-value">🫣🤔</span></p>
+            </div>
+            
+            <p>To view your complete results, you need to enter the following access code along with your Matricule and NNI:</p>
+            
+            <div class="code-box">
+                {{access_code}}
+            </div>
+            
+            <p class="expiry-info">This code is valid until {{expiry_date}} </p>
+            
+            <a href="{{portal_url}}" class="btn">Access Student Portal</a>
+            
+            <p>If you have any questions about your results, please contact your academic advisor.</p>
+            
+            <p>Best regards,<br>Result Management System</p>
+        </div>
+        <div class="footer">
+            <p>This is an automated message. Please do not reply to this email.</p>
+            <p>&copy; {{current_year}} Student Result Management System</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Create Result Type - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Create New Result Type</h2>
+<hr>
+<form method="POST" action="{{ url_for("admin.create_resultat_type") }}">
+    <div class="form-group">
+        <label for="nom">Result Type Name</label>
+        <input type="text" class="form-control" id="nom" name="nom_type" required>
+    </div>
+    <div class="form-group">
+        <label for="description">Ponderation</label>
+        <textarea class="form-control" id="description" name="ponderation" rows="3"></textarea>
+    </div>
+    <button type="submit" class="btn btn-success">Create Result Type</button>
+    <a href="{{ url_for("admin.manage_resultat_types") }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

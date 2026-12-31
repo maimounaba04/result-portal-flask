@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Semester - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Edit Semester: {{ semestre.nom_semestre }} (Level: {% for n in niveaux %}{% if n.id == semestre.niveau_id %}{{ n.nom_niveau }} ({{n.annee}}){% endif %}{% endfor %})</h2>
+<hr>
+<form method="POST" action="{{ url_for("admin.edit_semestre", semestre_id=semestre.id) }}">
+    <div class="form-group">
+        <label for="nom_semestre">Semester Name</label>
+        <select class="form-control" id="nom_semestre" name="nom_semestre" required>
+            <option value="S1" {% if semestre.nom_semestre == "S1" %}selected{% endif %}>S1</option>
+            <option value="S2" {% if semestre.nom_semestre == "S2" %}selected{% endif %}>S2</option>
+            <!-- Add other semester names as needed -->
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="niveau_id">Level (Niveau)</label>
+        <select class="form-control" id="niveau_id" name="niveau_id" required>
+            {% for niveau in niveaux %}
+            <option value="{{ niveau.id }}" {% if niveau.id == semestre.niveau_id %}selected{% endif %}>{{ niveau.nom_niveau }} ({{ niveau.annee }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for("admin.manage_semestres") }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

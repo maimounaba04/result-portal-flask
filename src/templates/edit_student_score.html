@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Student Score - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Edit Score for: {{ score_info.etudiant_nom }} {{ score_info.etudiant_prenom }} (Matricule: {{ score_info.etudiant_id }})</h2>
+<p>Subject: {{ score_info.matiere_name }} | Publication ID: {{ score_info.main_resultat_id }}</p>
+<hr>
+<form method="POST" action="{{ url_for("admin.edit_student_score", score_id=score_info.id) }}">
+    <div class="form-group">
+        <label for="note">Note</label>
+        <input type="number" step="0.01" class="form-control" id="note" name="note" value="{{ "%.2f"|format(score_info.note) if score_info.note is not none else "" }}" required placeholder="e.g., 15.75">
+    </div>
+    <div class="form-group">
+        <label for="observation">Observation (Optional)</label>
+        <textarea class="form-control" id="observation" name="observation" rows="3">{{ score_info.observation if score_info.observation }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for("admin.manage_resultats", resultat_id=score_info.main_resultat_id) }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

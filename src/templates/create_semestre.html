@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Create Semester - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Create New Semester</h2>
+<hr>
+<form method="POST" action="{{ url_for("admin.create_semestre") }}">
+    <div class="form-group">
+        <label for="nom_semestre">Semester Name</label>
+        <select class="form-control" id="nom_semestre" name="nom_semestre" required>
+            <option value="" disabled selected>Select Semester Name</option>
+            <option value="S1">S1</option>
+            <option value="S2">S2</option>
+            <option value="S2">S3</option>
+            <option value="S2">S4</option>
+            <!-- Add other semester names as needed, or make this a text input -->
+        </select>
+    </div>
+    
+    <br>
+    <button type="submit" class="btn btn-success">Create Semester</button>
+    <a href="{{ url_for("admin.manage_semestres") }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

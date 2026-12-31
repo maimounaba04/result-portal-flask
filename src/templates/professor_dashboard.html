@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Professor Dashboard') }} - {{ super() }}{% endblock %}
+
+{% block styles %}
+<style>
+    .professor-welcome {
+        background: linear-gradient(135deg, #f5f7ff 0%, #e2e7ff 100%);
+        border-radius: var(--border-radius);
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--box-shadow);
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    .professor-welcome::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 150px;
+        height: 150px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='%234a6bff' fill-opacity='0.1' d='M0 0h200v200H0z'/%3E%3Cpath fill='%234a6bff' fill-opacity='0.08' d='M100 0C44.8 0 0 44.8 0 100s44.8 100 100 100 100-44.8 100-100S155.2 0 100 0zm0 180c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z'/%3E%3C/svg%3E") no-repeat;
+        opacity: 0.5;
+    }
+    
+    .professor-welcome h1 {
+        color: var(--primary-dark);
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .professor-welcome .lead {
+        font-size: 1.25rem;
+        color: var(--gray-700);
+        margin-bottom: 1.5rem;
+    }
+    
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        transition: all var(--transition-speed);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .stat-icon.primary {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    }
+    
+    .stat-icon.success {
+        background: linear-gradient(135deg, var(--success-color), #20c997);
+    }
+    
+    .professor-card {
+        height: 100%;
+        transition: all var(--transition-speed);
+        border: none;
+        border-radius: var(--border-radius);
+        overflow: hidden;
+    }
+    
+    .professor-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+    }
+    
+    .professor-card .card-header {
+        display: flex;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .professor-card .card-header i {
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+    }
+    
+    .professor-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .professor-card .card-footer {
+        background-color: rgba(0, 0, 0, 0.02);
+        padding: 1rem 1.5rem;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .professor-card .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all var(--transition-speed);
+    }
+    
+    .professor-card .btn i {
+        margin-right: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .professor-card .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .recent-activity {
+        margin-top: 2rem;
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: var(--primary-light);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+    
+    .activity-content {
+        flex-grow: 1;
+    }
+    
+    .activity-content h6 {
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+    }
+    
+    .activity-content p {
+        margin-bottom: 0;
+        color: var(--gray-600);
+        font-size: 0.9rem;
+    }
+    
+    .activity-time {
+        color: var(--gray-500);
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+    
+    @media (max-width: 768px) {
+        .professor-welcome {
+            padding: 1.5rem;
+        }
+        
+        .dashboard-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="professor-welcome">
+    <h1 class="display-4">{{ _('Welcome, Professor') }} {{ professor.nom }} {{ professor.prenom }}!</h1>
+    <p class="lead">{{ _('This is your dashboard for the Result Management System.') }}</p>
+    <hr class="my-4">
+    <p>{{ _('From here, you can view subjects you are assigned to teach and upload results for your students.') }}</p>
+</div>
+
+<!-- Dashboard Stats -->
+<div class="dashboard-stats">
+    <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+        <div class="stat-icon primary">
+            <i class="fas fa-book"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ subject_count|default('0') }}</h3>
+            <p>{{ _('Assigned Subjects') }}</p>
+        </div>
+    </div>
+    
+    <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+        <div class="stat-icon success">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ student_count|default('0') }}</h3>
+            <p>{{ _('Students') }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card professor-card slide-in-left" style="animation-delay: 0.3s;">
+            <div class="card-header">
+                <i class="fas fa-book-open"></i>
+                <h5 class="card-title mb-0">{{ _('My Assigned Subjects') }}</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ _('View the list of subjects you are currently assigned to teach.') }}</p>
+                <p class="card-text text-muted">{{ _('You can see details about each subject, including the level, speciality, and semester.') }}</p>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('professor.my_subjects') }}" class="btn btn-primary">
+                    <i class="fas fa-list"></i> {{ _('View My Subjects') }}
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card professor-card slide-in-right" style="animation-delay: 0.4s;">
+            <div class="card-header">
+                <i class="fas fa-upload"></i>
+                <h5 class="card-title mb-0">{{ _('Upload Results') }}</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ _('Select a subject you teach to begin uploading student results.') }}</p>
+                <p class="card-text text-muted">{{ _('You will be able to select a subject and then upload results from the subjects page.') }}</p>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('professor.my_subjects') }}" class="btn btn-success">
+                    <i class="fas fa-file-upload"></i> {{ _('Go to Subjects to Upload Results') }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Section -->
+<div class="card recent-activity fade-in" style="animation-delay: 0.5s;">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-history me-2"></i> {{ _('Recent Activity') }}
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if recent_activities|default(false) %}
+            {% for activity in recent_activities %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h6>{{ activity.title }}</h6>
+                        <p>{{ activity.description }}</p>
+                    </div>
+                    <div class="activity-time">
+                        {{ activity.time }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <p>{{ _('No recent activity to display') }}</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize animations
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.opacity = 0;
+            setTimeout(() => {
+                card.style.opacity = 1;
+            }, 100 + (index * 100));
+        });
+        
+        // Add hover effects to cards
+        const professorCards = document.querySelectorAll('.professor-card');
+        professorCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+                this.style.boxShadow = '0 15px 30px rgba(0, 0, 0, 0.15)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(-5px)';
+                this.style.boxShadow = '0 10px 20px rgba(0, 0, 0, 0.12)';
+            });
+        });
+    });
+</script>
+{% endblock %}

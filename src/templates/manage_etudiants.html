@@ -1,0 +1,613 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Manage Students') }} - {{ _('Admin Panel') }}{% endblock %}
+
+{% block styles %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #f5f7ff 0%, #e2e7ff 100%);
+        border-radius: var(--border-radius);
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--box-shadow);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    .page-header-left {
+        display: flex;
+        align-items: center;
+    }
+    
+    .page-header i {
+        font-size: 2rem;
+        margin-right: 1rem;
+        color: var(--primary-color);
+    }
+    
+    .page-header h2 {
+        margin-bottom: 0;
+        color: var(--primary-dark);
+        font-weight: 700;
+    }
+    
+    .btn-create {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all var(--transition-speed);
+    }
+    
+    .btn-create i {
+        margin-right: 0.5rem;
+    }
+    
+    .btn-create:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .students-table-container {
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        overflow: hidden;
+        animation: fadeIn 0.8s ease-out;
+        animation-delay: 0.2s;
+    }
+    
+    .students-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    
+    .students-table th {
+        background-color: var(--primary-color);
+        color: white;
+        font-weight: 500;
+        text-align: left;
+        padding: 1rem;
+        position: relative;
+    }
+    
+    .students-table th:first-child {
+        border-top-left-radius: var(--border-radius);
+    }
+    
+    .students-table th:last-child {
+        border-top-right-radius: var(--border-radius);
+    }
+    
+    .students-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+        vertical-align: middle;
+    }
+    
+    .students-table tbody tr {
+        transition: all var(--transition-speed);
+    }
+    
+    .students-table tbody tr:hover {
+        background-color: rgba(74, 107, 255, 0.05);
+        transform: translateX(5px);
+    }
+    
+    .students-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .students-table tbody tr:last-child td:first-child {
+        border-bottom-left-radius: var(--border-radius);
+    }
+    
+    .students-table tbody tr:last-child td:last-child {
+        border-bottom-right-radius: var(--border-radius);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .btn-edit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--warning-color);
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+    }
+    
+    .btn-edit i {
+        margin-right: 0.25rem;
+    }
+    
+    .btn-edit:hover {
+        background-color: #e0a800;
+        transform: translateY(-2px);
+    }
+    
+    .btn-delete {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--danger-color);
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+    }
+    
+    .btn-delete i {
+        margin-right: 0.25rem;
+    }
+    
+    .btn-delete:hover {
+        background-color: #c82333;
+        transform: translateY(-2px);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        color: var(--gray-400);
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state p {
+        color: var(--gray-600);
+        font-size: 1.1rem;
+    }
+    
+    .search-filter {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+    
+    .search-filter input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+    }
+    
+    .search-filter input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(74, 107, 255, 0.25);
+    }
+    
+    .search-filter i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-500);
+    }
+    
+    .student-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 30px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-right: 0.5rem;
+    }
+    
+    .student-badge.level {
+        background-color: var(--primary-light);
+        color: white;
+    }
+    
+    .student-badge.speciality {
+        background-color: var(--secondary-color);
+        color: white;
+    }
+    
+    .student-badge.year {
+        background-color: var(--gray-700);
+        color: white;
+    }
+    
+    .student-matricule {
+        font-family: monospace;
+        font-weight: 600;
+        background-color: var(--gray-100);
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+    }
+    
+    .student-name {
+        font-weight: 500;
+        color: var(--primary-dark);
+    }
+    
+    .filter-controls {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .filter-select {
+        flex: 1;
+        position: relative;
+    }
+    
+    .filter-select select {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--border-radius);
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236c757d' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 16px 12px;
+        transition: all var(--transition-speed);
+    }
+    
+    .filter-select select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(74, 107, 255, 0.25);
+    }
+    
+    .filter-select i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-500);
+    }
+    
+    @media (max-width: 992px) {
+        .students-table {
+            min-width: 1200px;
+        }
+        
+        .filter-controls {
+            flex-direction: column;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .btn-create {
+            align-self: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <i class="fas fa-user-graduate"></i>
+        <h2>{{ _('Manage Students (Étudiants)') }}</h2>
+    </div>
+    <a href="{{ url_for('admin.create_etudiant') }}" class="btn btn-success btn-create">
+        <i class="fas fa-user-plus"></i> {{ _('Create New Student') }}
+    </a>
+</div>
+
+<div class="students-table-container">
+    <div class="filter-controls">
+        <div class="search-filter">
+            <i class="fas fa-search"></i>
+            <input type="text" id="studentSearchInput" placeholder="{{ _('Search students...') }}" onkeyup="filterTable()">
+        </div>
+        
+        <div class="filter-select">
+            <i class="fas fa-layer-group"></i>
+            <select id="levelFilter" onchange="filterTable()">
+                <option value="">{{ _('All Levels') }}</option>
+                <!-- Levels would be populated dynamically -->
+            </select>
+        </div>
+        
+        <div class="filter-select">
+            <i class="fas fa-tags"></i>
+            <select id="specialityFilter" onchange="filterTable()">
+                <option value="">{{ _('All Specialities') }}</option>
+                <!-- Specialities would be populated dynamically -->
+            </select>
+        </div>
+        
+        <div class="filter-select">
+            <i class="fas fa-calendar-alt"></i>
+            <select id="yearFilter" onchange="filterTable()">
+                <option value="">{{ _('All School Years') }}</option>
+                <!-- School years would be populated dynamically -->
+            </select>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="students-table" id="studentsTable">
+            <thead>
+                <tr>
+                    <th>{{ _('Matricule') }}</th>
+                    <th>{{ _('Student Name') }}</th>
+                    <th>{{ _('Contact Info') }}</th>
+                    <th>{{ _('NNI') }}</th>
+                    <th>{{ _('Birth Date') }}</th>
+                    <th>{{ _('Academic Info') }}</th>
+                    <th>{{ _('Actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for etudiant in etudiants %}
+                <tr class="fade-in" style="animation-delay: {{ loop.index0 * 0.05 }}s;">
+                    <td><span class="student-matricule">{{ etudiant.matricule }}</span></td>
+                    <td>
+                        <div class="student-name">{{ etudiant.nom }} {{ etudiant.prenom }}</div>
+                    </td>
+                    <td>
+                        <div>{{ etudiant.email_etudiant }}</div>
+                        <div>{{ etudiant.telephone_etudiant if etudiant.telephone_etudiant else _('N/A') }}</div>
+                    </td>
+                    <td>{{ etudiant.nni }}</td>
+                    <td>{{ etudiant.date_naissance.strftime("%Y-%m-%d") if etudiant.date_naissance else _('N/A') }}</td>
+                    <td>
+                        <span class="student-badge level">{{ etudiant.nom_niveau }}</span>
+                        {% if etudiant.specialite_name %}
+                            <span class="student-badge speciality">{{ etudiant.specialite_name }}</span>
+                        {% else %}
+                            <span class="student-badge speciality">{{ _('Common') }}</span>
+                        {% endif %}
+                        <span class="student-badge year">{{ etudiant.annee_scolaire }}</span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('admin.edit_etudiant', etudiant_id=etudiant.id) }}" class="btn-edit">
+                                <i class="fas fa-edit"></i> {{ _('Edit') }}
+                            </a>
+                            <form action="{{ url_for('admin.delete_etudiant', etudiant_id=etudiant.id) }}" method="POST" style="display: inline-block;" onsubmit="return confirmDelete(event)">
+                                <button type="submit" class="btn-delete">
+                                    <i class="fas fa-trash-alt"></i> {{ _('Delete') }}
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="fas fa-user-graduate"></i>
+                            <h4>{{ _('No Students Found') }}</h4>
+                            <p>{{ _('No students found in the system. Click the "Create New Student" button to add one.') }}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize animations
+        const tableRows = document.querySelectorAll('.students-table tbody tr');
+        tableRows.forEach((row, index) => {
+            row.style.opacity = 0;
+            setTimeout(() => {
+                row.style.opacity = 1;
+            }, 100 + (index * 50));
+        });
+        
+        // Populate filter dropdowns
+        populateFilters();
+    });
+    
+    // Populate filter dropdowns from table data
+    function populateFilters() {
+        const table = document.getElementById('studentsTable');
+        const rows = table.getElementsByTagName('tr');
+        
+        // Skip if this is the empty state
+        if (rows.length <= 2 && rows[1].getElementsByTagName('td')[0].colSpan > 1) return;
+        
+        const levels = new Set();
+        const specialities = new Set();
+        const years = new Set();
+        
+        // Start from 1 to skip header row
+        for (let i = 1; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName('td');
+            
+            // Skip if this is the empty state row
+            if (cells.length === 1 && cells[0].colSpan > 1) continue;
+            
+            // Academic info is in cell 5
+            if (cells[5]) {
+                const badges = cells[5].getElementsByClassName('student-badge');
+                
+                if (badges.length >= 3) {
+                    // Level is first badge
+                    levels.add(badges[0].textContent.trim());
+                    
+                    // Speciality is second badge
+                    specialities.add(badges[1].textContent.trim());
+                    
+                    // Year is third badge
+                    years.add(badges[2].textContent.trim());
+                }
+            }
+        }
+        
+        // Populate level filter
+        const levelFilter = document.getElementById('levelFilter');
+        levels.forEach(level => {
+            const option = document.createElement('option');
+            option.value = level;
+            option.textContent = level;
+            levelFilter.appendChild(option);
+        });
+        
+        // Populate speciality filter
+        const specialityFilter = document.getElementById('specialityFilter');
+        specialities.forEach(speciality => {
+            const option = document.createElement('option');
+            option.value = speciality;
+            option.textContent = speciality;
+            specialityFilter.appendChild(option);
+        });
+        
+        // Populate year filter
+        const yearFilter = document.getElementById('yearFilter');
+        years.forEach(year => {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            yearFilter.appendChild(option);
+        });
+    }
+    
+    // Filter table function
+    function filterTable() {
+        const input = document.getElementById('studentSearchInput');
+        const filter = input.value.toUpperCase();
+        const levelFilter = document.getElementById('levelFilter').value;
+        const specialityFilter = document.getElementById('specialityFilter').value;
+        const yearFilter = document.getElementById('yearFilter').value;
+        
+        const table = document.getElementById('studentsTable');
+        const rows = table.getElementsByTagName('tr');
+        
+        for (let i = 1; i < rows.length; i++) {
+            let found = true;
+            const cells = rows[i].getElementsByTagName('td');
+            
+            // Skip if this is the empty state row
+            if (cells.length === 1 && cells[0].colSpan > 1) continue;
+            
+            // Text search
+            if (filter) {
+                let textFound = false;
+                for (let j = 0; j < cells.length; j++) {
+                    const cell = cells[j];
+                    if (cell) {
+                        const text = cell.textContent || cell.innerText;
+                        if (text.toUpperCase().indexOf(filter) > -1) {
+                            textFound = true;
+                            break;
+                        }
+                    }
+                }
+                found = found && textFound;
+            }
+            
+            // Level filter
+            if (levelFilter && cells[5]) {
+                const badges = cells[5].getElementsByClassName('student-badge');
+                if (badges.length >= 1) {
+                    found = found && badges[0].textContent.trim() === levelFilter;
+                }
+            }
+            
+            // Speciality filter
+            if (specialityFilter && cells[5]) {
+                const badges = cells[5].getElementsByClassName('student-badge');
+                if (badges.length >= 2) {
+                    found = found && badges[1].textContent.trim() === specialityFilter;
+                }
+            }
+            
+            // Year filter
+            if (yearFilter && cells[5]) {
+                const badges = cells[5].getElementsByClassName('student-badge');
+                if (badges.length >= 3) {
+                    found = found && badges[2].textContent.trim() === yearFilter;
+                }
+            }
+            
+            if (found) {
+                rows[i].style.display = '';
+            } else {
+                rows[i].style.display = 'none';
+            }
+        }
+    }
+    
+    // Confirm delete function
+    function confirmDelete(event) {
+        event.preventDefault();
+        
+        // Create modal if it doesn't exist
+        let confirmModal = document.getElementById('confirmDeleteModal');
+        if (!confirmModal) {
+            confirmModal = document.createElement('div');
+            confirmModal.id = 'confirmDeleteModal';
+            confirmModal.className = 'modal fade';
+            confirmModal.innerHTML = `
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ _('Confirm Deletion') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>{{ _('Are you sure you want to delete this student? This may affect associated results.') }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('Cancel') }}</button>
+                            <button type="button" class="btn btn-danger" id="confirmDeleteButton">{{ _('Delete') }}</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+            
+            // Initialize Bootstrap modal
+            const modal = new bootstrap.Modal(confirmModal);
+            
+            // Set up confirm button
+            document.getElementById('confirmDeleteButton').addEventListener('click', function() {
+                // Submit the form
+                event.target.submit();
+                modal.hide();
+            });
+            
+            // Show modal
+            modal.show();
+        } else {
+            // If modal already exists, just show it
+            const modal = new bootstrap.Modal(confirmModal);
+            
+            // Update confirm button action
+            document.getElementById('confirmDeleteButton').onclick = function() {
+                event.target.submit();
+                modal.hide();
+            };
+            
+            modal.show();
+        }
+        
+        return false;
+    }
+</script>
+{% endblock %}

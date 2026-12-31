@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Level - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Edit Level: {{ niveau.nom_niveau }} (Year: {% for annee in annees_scolaires %}{% if annee.id == niveau.annee_scolaire_id %}{{ annee.annee }}{% endif %}{% endfor %})</h2>
+<hr>
+<form method="POST" action="{{ url_for("admin.edit_niveau", niveau_id=niveau.id) }}">
+    <div class="form-group">
+        <label for="nom_niveau">Level Name</label>
+        <select class="form-control" id="nom_niveau" name="nom_niveau" required>
+            <option value="L1" {% if niveau.nom_niveau == "L1" %}selected{% endif %}>L1</option>
+            <option value="L2" {% if niveau.nom_niveau == "L2" %}selected{% endif %}>L2</option>
+            <!-- Add other levels as needed -->
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="annee_scolaire_id">School Year</label>
+        <select class="form-control" id="annee_scolaire_id" name="annee_scolaire_id" required>
+            {% for annee in annees_scolaires %}
+            <option value="{{ annee.id }}" {% if annee.id == niveau.annee_scolaire_id %}selected{% endif %}>{{ annee.annee }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for("admin.manage_niveaux") }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

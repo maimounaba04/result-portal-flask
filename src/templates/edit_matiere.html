@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Edit Subject') }} - {{ _('Admin Panel') }}{% endblock %}
+
+{% block content %}
+<h2>{{ _('Edit Subject:') }} {{ matiere.nom_matiere }} ({{ matiere.code_matiere }})</h2>
+<hr>
+<form method="POST" action="{{ url_for('admin.edit_matiere', matiere_id=matiere.id) }}">
+    <div class="form-group">
+        <label for="code_matiere">{{ _('Subject Code') }}</label>
+        <input type="text" class="form-control" id="code_matiere" name="code_matiere" value="{{ matiere.code_matiere }}" required>
+    </div>
+    <div class="form-group">
+        <label for="nom_matiere">{{ _('Subject Name') }}</label>
+        <input type="text" class="form-control" id="nom_matiere" name="nom_matiere" value="{{ matiere.nom_matiere }}" required>
+    </div>
+    <div class="form-group">
+        <label for="credit">{{ _('Credits') }}</label>
+        <input type="number" class="form-control" id="credit" name="credit" value="{{ matiere.credit }}" min="1" required>
+    </div>
+    <div class="form-group">
+        <label for="niveau_id">{{ _('Level') }}</label>
+        <select class="form-control" id="niveau_id" name="niveau_id" required>
+            <option value="">{{ _('Select Level') }}</option>
+            {% for niveau in niveaux %}
+            <option value="{{ niveau.id }}" {% if niveau.id == matiere.niveau_id %}selected{% endif %}>
+                {{ niveau.nom_niveau }} ({{ niveau.annee }})
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="semestre_id">{{ _('Semester') }}</label>
+        <select class="form-control" id="semestre_id" name="semestre_id" required>
+            <option value="">{{ _('Select Semester') }}</option>
+            {% for semestre in semestres %}
+            <option value="{{ semestre.id }}" {% if semestre.id == matiere.semestre_id %}selected{% endif %}>
+                {{ semestre.nom_semestre }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="specialite_id">{{ _('Speciality') }}</label>
+        <select class="form-control" id="specialite_id" name="specialite_id" required>
+            <option value="">{{ _('Select Speciality') }}</option>
+            {% for specialite in specialites %}
+            <option value="{{ specialite.id }}" {% if specialite.id == matiere.specialite_id %}selected{% endif %}>
+                {{ specialite.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ _('Save Changes') }}</button>
+    <a href="{{ url_for('admin.manage_matieres') }}" class="btn btn-secondary">{{ _('Cancel') }}</a>
+</form>
+{% endblock %}

@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Manage Professors') }} - {{ _('Admin Panel') }}{% endblock %}
+
+{% block styles %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #f5f7ff 0%, #e2e7ff 100%);
+        border-radius: var(--border-radius);
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--box-shadow);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    .page-header-left {
+        display: flex;
+        align-items: center;
+    }
+    
+    .page-header i {
+        font-size: 2rem;
+        margin-right: 1rem;
+        color: var(--primary-color);
+    }
+    
+    .page-header h2 {
+        margin-bottom: 0;
+        color: var(--primary-dark);
+        font-weight: 700;
+    }
+    
+    .btn-create {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all var(--transition-speed);
+    }
+    
+    .btn-create i {
+        margin-right: 0.5rem;
+    }
+    
+    .btn-create:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .professors-table-container {
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        overflow: hidden;
+        animation: fadeIn 0.8s ease-out;
+        animation-delay: 0.2s;
+    }
+    
+    .professors-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    
+    .professors-table th {
+        background-color: var(--primary-color);
+        color: white;
+        font-weight: 500;
+        text-align: left;
+        padding: 1rem;
+        position: relative;
+    }
+    
+    .professors-table th:first-child {
+        border-top-left-radius: var(--border-radius);
+    }
+    
+    .professors-table th:last-child {
+        border-top-right-radius: var(--border-radius);
+    }
+    
+    .professors-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+        vertical-align: middle;
+    }
+    
+    .professors-table tbody tr {
+        transition: all var(--transition-speed);
+    }
+    
+    .professors-table tbody tr:hover {
+        background-color: rgba(74, 107, 255, 0.05);
+        transform: translateX(5px);
+    }
+    
+    .professors-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .professors-table tbody tr:last-child td:first-child {
+        border-bottom-left-radius: var(--border-radius);
+    }
+    
+    .professors-table tbody tr:last-child td:last-child {
+        border-bottom-right-radius: var(--border-radius);
+    }
+    
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .btn-edit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--warning-color);
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+    }
+    
+    .btn-edit i {
+        margin-right: 0.25rem;
+    }
+    
+    .btn-edit:hover {
+        background-color: #e0a800;
+        transform: translateY(-2px);
+    }
+    
+    .btn-manage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--info-color);
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+    }
+    
+    .btn-manage i {
+        margin-right: 0.25rem;
+    }
+    
+    .btn-manage:hover {
+        background-color: #138496;
+        transform: translateY(-2px);
+    }
+    
+    .btn-delete {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--danger-color);
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+    }
+    
+    .btn-delete i {
+        margin-right: 0.25rem;
+    }
+    
+    .btn-delete:hover {
+        background-color: #c82333;
+        transform: translateY(-2px);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        color: var(--gray-400);
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state p {
+        color: var(--gray-600);
+        font-size: 1.1rem;
+    }
+    
+    .search-filter {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+    
+    .search-filter input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 1px solid var(--gray-300);
+        border-radius: var(--border-radius);
+        transition: all var(--transition-speed);
+    }
+    
+    .search-filter input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(74, 107, 255, 0.25);
+    }
+    
+    .search-filter i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-500);
+    }
+    
+    .professor-name {
+        font-weight: 600;
+        color: var(--primary-dark);
+        display: flex;
+        align-items: center;
+    }
+    
+    .professor-name i {
+        margin-right: 0.5rem;
+        color: var(--primary-color);
+    }
+    
+    .professor-contact {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .professor-contact-item {
+        display: flex;
+        align-items: center;
+    }
+    
+    .professor-contact-item i {
+        width: 1.25rem;
+        margin-right: 0.5rem;
+        color: var(--gray-600);
+    }
+    
+    .user-account {
+        display: flex;
+        align-items: center;
+        padding: 0.35rem 0.75rem;
+        border-radius: 30px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        background-color: var(--primary-light);
+        color: white;
+    }
+    
+    .user-account i {
+        margin-right: 0.5rem;
+    }
+    
+    @media (max-width: 992px) {
+        .professors-table {
+            min-width: 1200px;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .btn-create {
+            align-self: flex-start;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <h2>{{ _('Manage Professors') }}</h2>
+    </div>
+    <a href="{{ url_for('admin.create_professeur') }}" class="btn btn-success btn-create">
+        <i class="fas fa-user-plus"></i> {{ _('Create New Professor') }}
+    </a>
+</div>
+
+<div class="professors-table-container">
+    <div class="search-filter">
+        <i class="fas fa-search"></i>
+        <input type="text" id="professorSearchInput" placeholder="{{ _('Search professors...') }}" onkeyup="filterTable()">
+    </div>
+    
+    <div class="table-responsive">
+        <table class="professors-table" id="professorsTable">
+            <thead>
+                <tr>
+                    <th>{{ _('ID') }}</th>
+                    <th>{{ _('Professor') }}</th>
+                    <th>{{ _('Contact Information') }}</th>
+                    <th>{{ _('User Account') }}</th>
+                    <th>{{ _('Actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prof in professeurs %}
+                <tr class="fade-in" style="animation-delay: {{ loop.index0 * 0.05 }}s;">
+                    <td>{{ prof.id }}</td>
+                    <td>
+                        <div class="professor-name">
+                            <i class="fas fa-user-tie"></i>
+                            {{ prof.nom }} {{ prof.prenom }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="professor-contact">
+                            <div class="professor-contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <span>{{ prof.email_prof }}</span>
+                            </div>
+                            <div class="professor-contact-item">
+                                <i class="fas fa-phone"></i>
+                                <span>{{ prof.telephone if prof.telephone else _('N/A') }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="user-account">
+                            <i class="fas fa-user-shield"></i>
+                            <span>{{ prof.user_username }}</span>
+                        </div>
+                        <div class="mt-2 small">
+                            <i class="fas fa-envelope-open text-muted me-1"></i>
+                            {{ prof.email_prof }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('admin.edit_professeur', professeur_id=prof.id) }}" class="btn-edit">
+                                <i class="fas fa-edit"></i> {{ _('Edit Profile') }}
+                            </a>
+                            <a href="{{ url_for('admin.manage_professeur_matieres', professeur_id=prof.id) }}" class="btn-manage">
+                                <i class="fas fa-book"></i> {{ _('Manage Subjects') }}
+                            </a>
+                            <form action="{{ url_for('admin.delete_professeur', professeur_id=prof.id) }}" method="POST" style="display: inline-block;" onsubmit="return confirmDelete(event)">
+                                <button type="submit" class="btn-delete">
+                                    <i class="fas fa-trash-alt"></i> {{ _('Delete Profile') }}
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <h4>{{ _('No Professors Found') }}</h4>
+                            <p>{{ _('No professors found in the system. Click the "Create New Professor" button to add one.') }}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize animations
+        const tableRows = document.querySelectorAll('.professors-table tbody tr');
+        tableRows.forEach((row, index) => {
+            row.style.opacity = 0;
+            setTimeout(() => {
+                row.style.opacity = 1;
+            }, 100 + (index * 50));
+        });
+    });
+    
+    // Filter table function
+    function filterTable() {
+        const input = document.getElementById('professorSearchInput');
+        const filter = input.value.toUpperCase();
+        const table = document.getElementById('professorsTable');
+        const rows = table.getElementsByTagName('tr');
+        
+        for (let i = 1; i < rows.length; i++) {
+            let found = false;
+            const cells = rows[i].getElementsByTagName('td');
+            
+            // Skip if this is the empty state row
+            if (cells.length === 1 && cells[0].colSpan > 1) continue;
+            
+            for (let j = 0; j < cells.length; j++) {
+                const cell = cells[j];
+                if (cell) {
+                    const text = cell.textContent || cell.innerText;
+                    if (text.toUpperCase().indexOf(filter) > -1) {
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (found) {
+                rows[i].style.display = '';
+            } else {
+                rows[i].style.display = 'none';
+            }
+        }
+    }
+    
+    // Confirm delete function
+    function confirmDelete(event) {
+        event.preventDefault();
+        
+        // Create modal if it doesn't exist
+        let confirmModal = document.getElementById('confirmDeleteModal');
+        if (!confirmModal) {
+            confirmModal = document.createElement('div');
+            confirmModal.id = 'confirmDeleteModal';
+            confirmModal.className = 'modal fade';
+            confirmModal.innerHTML = `
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ _('Confirm Deletion') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>{{ _('Are you sure you want to delete this professor? This may affect associated data and their user account will remain (but can be deactivated or deleted separately).') }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('Cancel') }}</button>
+                            <button type="button" class="btn btn-danger" id="confirmDeleteButton">{{ _('Delete') }}</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+            
+            // Initialize Bootstrap modal
+            const modal = new bootstrap.Modal(confirmModal);
+            
+            // Set up confirm button
+            document.getElementById('confirmDeleteButton').addEventListener('click', function() {
+                // Submit the form
+                event.target.submit();
+                modal.hide();
+            });
+            
+            // Show modal
+            modal.show();
+        } else {
+            // If modal already exists, just show it
+            const modal = new bootstrap.Modal(confirmModal);
+            
+            // Update confirm button action
+            document.getElementById('confirmDeleteButton').onclick = function() {
+                event.target.submit();
+                modal.hide();
+            };
+            
+            modal.show();
+        }
+        
+        return false;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,637 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('My Results') }} - {{ student.nom }} {{ student.prenom }} - {{ super() }}{% endblock %}
+
+{% block styles %}
+<style>
+    .results-header {
+        background: linear-gradient(135deg, #f5f7ff 0%, #e2e7ff 100%);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--box-shadow);
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    .results-header h2 {
+        color: var(--primary-dark);
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .results-header .lead {
+        color: var(--gray-700);
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .results-header p {
+        color: var(--gray-600);
+        margin-bottom: 0;
+    }
+    
+    .student-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+    
+    .student-info-item {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        background-color: rgba(255, 255, 255, 0.5);
+        border-radius: 30px;
+        font-size: 0.9rem;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    
+    .student-info-item i {
+        margin-right: 0.5rem;
+        color: var(--primary-color);
+        flex-shrink: 0;
+    }
+    
+    .search-again-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 1rem;
+        width: 100%;
+    }
+    
+    .search-again-btn i {
+        margin-right: 0.5rem;
+    }
+    
+    .results-title {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .results-title i {
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+        color: var(--primary-color);
+        flex-shrink: 0;
+    }
+    
+    .results-title h4 {
+        margin-bottom: 0;
+        font-weight: 600;
+        color: var(--gray-800);
+        word-break: break-word;
+    }
+    
+    .result-card {
+        border: none;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        transition: all var(--transition-speed);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        background-color: white;
+        width: 100%;
+    }
+    
+    .result-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+    }
+    
+    .result-header {
+        padding: 1rem 1.25rem;
+        background: linear-gradient(to right, var(--primary-light), var(--primary-color));
+        color: white;
+        position: relative;
+    }
+    
+    .result-header h5 {
+        font-weight: 600;
+        margin-bottom: 0;
+        font-size: 1rem;
+        line-height: 1.4;
+        word-break: break-word;
+    }
+    
+    .result-body {
+        padding: 1rem;
+    }
+    
+    .result-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+    
+    .result-info-item {
+        margin-bottom: 0;
+        min-width: 0;
+        padding: 0.5rem;
+        background-color: rgba(0, 0, 0, 0.02);
+        border-radius: 8px;
+        border-left: 3px solid var(--primary-light);
+    }
+    
+    .result-info-item strong {
+        display: block;
+        color: var(--gray-700);
+        margin-bottom: 0.2rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .result-info-item span {
+        font-size: 0.9rem;
+        color: var(--gray-900);
+        word-break: break-word;
+        line-height: 1.3;
+        display: block;
+    }
+    
+    .result-score {
+        text-align: center;
+        padding: 1rem;
+        background-color: rgba(0, 0, 0, 0.02);
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        min-height: 60px;
+    }
+    
+    .score-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0;
+    }
+    
+    .score-label {
+        font-size: 0.9rem;
+        color: var(--gray-600);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .badge-large {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+    }
+    
+    .badge-viewed {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+    
+    .badge-viewed i {
+        margin-right: 0.25rem;
+        flex-shrink: 0;
+    }
+    
+    .badge-viewed small {
+        font-size: 0.75rem;
+        opacity: 0.9;
+    }
+    
+    .empty-results {
+        text-align: center;
+        padding: 2rem 1rem;
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        animation: fadeIn 1s ease-out;
+    }
+    
+    .empty-results i {
+        font-size: 2.5rem;
+        color: var(--info-color);
+        margin-bottom: 1rem;
+    }
+    
+    .empty-results h4 {
+        color: var(--gray-800);
+        margin-bottom: 1rem;
+        font-size: 1.25rem;
+    }
+    
+    .empty-results p {
+        color: var(--gray-600);
+        max-width: 600px;
+        margin: 0 auto 1rem;
+        line-height: 1.6;
+    }
+    
+    /* Mobile-specific styles */
+    @media (max-width: 576px) {
+        .results-header {
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .results-header h2 {
+            font-size: 1.5rem;
+            line-height: 1.3;
+        }
+        
+        .results-header .lead {
+            font-size: 1rem;
+        }
+        
+        .student-info {
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .student-info-item {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            flex: 1 1 calc(50% - 0.25rem);
+            max-width: calc(50% - 0.25rem);
+        }
+        
+        .search-again-btn {
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+        }
+        
+        .results-title {
+            margin-bottom: 1rem;
+        }
+        
+        .results-title h4 {
+            font-size: 1.1rem;
+        }
+        
+        .result-card {
+            margin-bottom: 1rem;
+        }
+        
+        .result-card:hover {
+            transform: none;
+        }
+        
+        .result-header {
+            padding: 0.75rem 1rem;
+        }
+        
+        .result-header h5 {
+            font-size: 0.9rem;
+            line-height: 1.3;
+        }
+        
+        .result-body {
+            padding: 0.75rem;
+        }
+        
+        .result-info {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .result-info-item {
+            padding: 0.4rem;
+        }
+        
+        .result-info-item strong {
+            font-size: 0.7rem;
+            margin-bottom: 0.15rem;
+        }
+        
+        .result-info-item span {
+            font-size: 0.8rem;
+            line-height: 1.2;
+        }
+        
+        .result-score {
+            padding: 0.75rem;
+            min-height: 50px;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .score-value {
+            font-size: 1.5rem;
+        }
+        
+        .score-label {
+            font-size: 0.75rem;
+        }
+        
+        .badge-viewed {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .badge-viewed small {
+            font-size: 0.65rem;
+            display: block;
+            width: 100%;
+            margin-top: 0.2rem;
+            text-align: center;
+        }
+        
+        .empty-results {
+            padding: 1.5rem 0.75rem;
+        }
+        
+        .empty-results i {
+            font-size: 2rem;
+        }
+        
+        .empty-results h4 {
+            font-size: 1.1rem;
+        }
+    }
+    
+    /* Tablet styles */
+    @media (min-width: 577px) and (max-width: 768px) {
+        .results-header {
+            padding: 1.5rem;
+        }
+        
+        .student-info-item {
+            flex: 1 1 calc(50% - 0.375rem);
+        }
+        
+        .search-again-btn {
+            width: auto;
+            margin-top: 0;
+        }
+        
+        .result-info {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+        
+        .result-info-item {
+            padding: 0.4rem;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .result-score {
+            flex-direction: row;
+            gap: 1rem;
+        }
+    }
+    
+    /* Large tablet and small desktop */
+    @media (min-width: 769px) and (max-width: 992px) {
+        .result-info {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+        
+        .student-info-item {
+            flex: 1 1 calc(33.333% - 0.5rem);
+        }
+    }
+    
+    /* Desktop styles */
+    @media (min-width: 993px) {
+        .search-again-btn {
+            width: auto;
+            margin-top: 0;
+        }
+        
+        .result-info {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+        
+        .student-info-item {
+            flex: 0 1 auto;
+        }
+    }
+    
+    /* Print styles */
+    @media print {
+        .results-header {
+            background: none !important;
+            box-shadow: none !important;
+            border: 1px solid #ddd;
+        }
+        
+        .result-card {
+            box-shadow: none !important;
+            border: 1px solid #ddd;
+            break-inside: avoid;
+            margin-bottom: 1rem;
+        }
+        
+        .result-header {
+            background: #f8f9fa !important;
+            color: #333 !important;
+        }
+        
+        .search-again-btn {
+            display: none !important;
+        }
+        
+        .result-card:hover {
+            transform: none !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-header">
+    <div class="row">
+        <div class="col-lg-8 col-md-12">
+            <h2>{{ _('Results for:') }} {{ student.nom }} {{ student.prenom }}</h2>
+            <p class="lead">{{ _('Academic Performance Records') }}</p>
+            
+            <div class="student-info">
+                <div class="student-info-item">
+                    <i class="fas fa-id-card"></i>
+                    <span>{{ _('Matricule:') }} {{ student.matricule }}</span>
+                </div>
+                <div class="student-info-item">
+                    <i class="fas fa-passport"></i>
+                    <span>{{ _('NNI:') }} {{ student.nni }}</span>
+                </div>
+                {% if student.email_etudiant %}
+                <div class="student-info-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>{{ student.email_etudiant }}</span>
+                </div>
+                {% endif %}
+                {% if student.telephone_etudiant %}
+                <div class="student-info-item">
+                    <i class="fas fa-phone"></i>
+                    <span>{{ student.telephone_etudiant }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-12 text-lg-end text-center">
+            <a href="{{ url_for('student.search_results_home') }}" class="btn btn-outline-primary search-again-btn">
+                <i class="fas fa-search"></i> {{ _('Search Again') }}
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if results %}
+    <div class="results-title">
+        <i class="fas fa-chart-line"></i>
+        <h4>{{ _('Your Published Results:') }}</h4>
+    </div>
+    
+    <div class="row">
+        {% for result in results %}
+        <div class="col-12">
+            <div class="result-card slide-in-left" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+                <div class="result-header">
+                    <h5>{{ result.nom_matiere }} ({{ result.code_matiere }}) - {{ result.type_resultat_nom }}</h5>
+                </div>
+                <div class="result-body">
+                    <div class="result-info">
+                        <div class="result-info-item">
+                            <strong>{{ _('School Year:') }}</strong>
+                            <span>{{ result.annee_scolaire }}</span>
+                        </div>
+                        <div class="result-info-item">
+                            <strong>{{ _('Level:') }}</strong>
+                            <span>{{ result.nom_niveau }}</span>
+                        </div>
+                        <div class="result-info-item">
+                            <strong>{{ _('Semester:') }}</strong>
+                            <span>{{ result.nom_semestre }}</span>
+                        </div>
+                        <div class="result-info-item">
+                            <strong>{{ _('Professor:') }}</strong>
+                            <span>{{ result.prof_nom }} {{ result.prof_prenom }}</span>
+                        </div>
+                        <div class="result-info-item">
+                            <strong>{{ _('Date Published:') }}</strong>
+                            <span>{{ result.date_publication.strftime("%Y-%m-%d") if result.date_publication }}</span>
+                        </div>
+                        <div class="result-info-item">
+                            <strong>{{ _('Viewed:') }}</strong>
+                            <span class="badge bg-{{ "success" if result.viewed else "info" }} badge-viewed">
+                                <i class="fas fa-{{ "check-circle" if result.viewed else "info-circle" }}"></i>
+                                {{ _('Yes') if result.viewed else _('No') }}
+                                {% if result.viewed and result.date_consultation %}
+                                    <small>({{ _('on') }} {{ result.date_consultation.strftime("%Y-%m-%d %H:%M") }})</small>
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% if result.observation %}
+                        <div class="result-info-item">
+                            <strong>{{ _('Observation:') }}</strong>
+                            <span>{{ result.observation }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="result-score">
+                    <div class="score-value">
+                        {{ "%.2f"|format(result.note) if result.note is not none else _('N/A') }}
+                    </div>
+                    <div class="score-label">{{ _('Score') }}</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-results">
+        <i class="fas fa-search"></i>
+        <h4>{{ _('No Results Found') }}</h4>
+        <p>{{ _('No academic results have been published for you with the provided credentials at this time.') }}</p>
+        <hr>
+        <p>{{ _('If you believe this is an error, please double-check your Matricule and NNI, or contact the administration.') }}</p>
+        <a href="{{ url_for('student.search_results_home') }}" class="btn btn-primary mt-3">
+            <i class="fas fa-arrow-left me-2"></i> {{ _('Return to Search') }}
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize animations
+        const resultCards = document.querySelectorAll('.result-card');
+        resultCards.forEach((card, index) => {
+            card.style.opacity = 0;
+            setTimeout(() => {
+                card.style.opacity = 1;
+            }, 100 + (index * 100));
+            
+            // Add hover effects only on non-touch devices
+            if (!('ontouchstart' in window)) {
+                card.addEventListener('mouseenter', function() {
+                    const isMobile = window.innerWidth <= 576;
+                    if (!isMobile) {
+                        this.style.transform = 'translateY(-5px)';
+                        this.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.15)';
+                    }
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    const isMobile = window.innerWidth <= 576;
+                    if (!isMobile) {
+                        this.style.transform = 'translateY(-2px)';
+                        this.style.boxShadow = '0 8px 16px rgba(0, 0, 0, 0.12)';
+                    }
+                });
+            }
+        });
+        
+        // Handle window resize
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() {
+                // Reset transforms on mobile
+                if (window.innerWidth <= 576) {
+                    resultCards.forEach(card => {
+                        card.style.transform = 'none';
+                        card.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+                    });
+                }
+            }, 250);
+        });
+        
+        // Print button functionality
+        const printButton = document.getElementById('printResults');
+        if (printButton) {
+            printButton.addEventListener('click', function() {
+                window.print();
+            });
+        }
+        
+        // Optimize for touch devices
+        if ('ontouchstart' in window) {
+            resultCards.forEach(card => {
+                card.addEventListener('touchstart', function() {
+                    this.style.opacity = '0.9';
+                });
+                
+                card.addEventListener('touchend', function() {
+                    this.style.opacity = '1';
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Search Your Results') }} - {{ super() }}{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0">{{ _('Student Result Portal') }}</h3>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-center mb-4">{{ _('Enter your details to search for your academic results.') }}</p>
+                    <form method="POST" action="{{ url_for("student.search_results_home") }}">
+                        <div class="form-group mb-3">
+                            <label for="matricule" class="form-label">{{ _('Matricule (Student ID)') }}</label>
+                            <input type="text" class="form-control" id="matricule" name="matricule" placeholder="{{ _('Enter your Matricule') }}" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="nni" class="form-label">{{ _('NNI (National Identification Number)') }}</label>
+                            <input type="text" maxlength="10" class="form-control" id="nni" name="nni" placeholder="{{ _('Enter your NNI') }}" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="access_code" class="form-label">{{ _('Access Code') }} <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="access_code" name="access_code" placeholder="{{ _('Enter the access code sent to your email') }}" required>
+                            <small class="form-text text-muted">{{ _('This is the one-time code sent to your email when results are published.') }}</small>
+                        </div>
+                        <div class="form-group mb-4">
+                            <label for="phone_number" class="form-label">{{ _('Phone Number (Optional)') }}</label>
+                            <input type="text" class="form-control" id="phone_number" name="phone_number" placeholder="{{ _('Enter your registered phone number (optional)') }}">
+                            <small class="form-text text-muted">{{ _('Providing your phone number can help if there are multiple students with similar details.') }}</small>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">{{ _('Search My Results') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <p class="text-muted"><small>{{ _('Ensure all information is entered correctly. If you encounter issues, please contact administration.') }}</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

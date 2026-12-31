@@ -1,0 +1,55 @@
+/* Validation image for responsive design testing */
+.responsive-test-image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    margin-bottom: 1rem;
+}
+
+/* Additional responsive design helpers */
+@media (max-width: 576px) {
+    .hide-on-mobile {
+        display: none !important;
+    }
+    
+    .mobile-stack {
+        flex-direction: column !important;
+    }
+    
+    .mobile-full-width {
+        width: 100% !important;
+    }
+    
+    .mobile-text-center {
+        text-align: center !important;
+    }
+    
+    .mobile-smaller-text {
+        font-size: 0.9rem !important;
+    }
+    
+    .mobile-smaller-padding {
+        padding: 0.75rem !important;
+    }
+}
+
+/* Validation styles for HTML structure testing */
+.validation-container {
+    border: 2px solid var(--primary-color);
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background-color: rgba(74, 107, 255, 0.05);
+}
+
+.validation-success {
+    color: var(--success-color);
+    font-weight: bold;
+}
+
+.validation-error {
+    color: var(--danger-color);
+    font-weight: bold;
+}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Edit Professor') }} - {{ _('Admin Panel') }}{% endblock %}
+
+{% block content %}
+<h2>{{ _('Edit Professor Profile:') }} {{ professeur.prenom }} {{ professeur.nom }}</h2>
+<hr>
+<form method="POST" action="{{ url_for('admin.edit_professeur', professeur_id=professeur.id) }}">
+    <div class="form-group">
+        <label for="user_id">{{ _('Linked User Account') }}</label>
+        <select class="form-control" id="user_id" name="user_id" required>
+            <option value="">{{ _('Select User Account (must be Staff)') }}</option>
+            {% for user_acc in available_users %}
+                <option value="{{ user_acc.id }}" {% if user_acc.id == professeur.user_id %}selected{% endif %}>{{ user_acc.username }}</option>
+            {% endfor %}
+        </select>
+        <small class="form-text text-muted">{{ _('You can re-assign this professor profile to a different staff user account if needed.') }}</small>
+    </div>
+    <div class="form-group">
+        <label for="nom">{{ _('Last Name (Nom)') }}</label>
+        <input type="text" class="form-control" id="nom" name="nom" value="{{ professeur.nom }}" required>
+    </div>
+    <div class="form-group">
+        <label for="prenom">{{ _('First Name (Prénom)') }}</label>
+        <input type="text" class="form-control" id="prenom" name="prenom" value="{{ professeur.prenom }}" required>
+    </div>
+    <div class="form-group">
+        <label for="email_prof">{{ _('Professional Email') }}</label>
+        <input type="email" class="form-control" id="email_prof" name="email_prof" value="{{ professeur.email_prof }}" required>
+    </div>
+    <div class="form-group">
+        <label for="telephone">{{ _('Telephone (Optional)') }}</label>
+        <input type="text" class="form-control" id="telephone" name="telephone" value="{{ professeur.telephone if professeur.telephone }}">
+    </div>
+    <button type="submit" class="btn btn-primary">{{ _('Save Changes') }}</button>
+    <a href="{{ url_for('admin.manage_professeurs') }}" class="btn btn-secondary">{{ _('Cancel') }}</a>
+</form>
+{% endblock %}

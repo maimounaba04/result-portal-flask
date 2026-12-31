@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Edit School Year - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Edit School Year: {{ annee_scolaire.annee }}</h2>
+<hr>
+<form method="POST" action="{{ url_for("admin.edit_annee_scolaire", annee_id=annee_scolaire.id) }}">
+    <div class="form-group">
+        <label for="annee">School Year (e.g., 2023 or 2023-2024)</label>
+        <input type="number" class="form-control" id="annee" name="annee" value="{{ annee_scolaire.annee }}" placeholder="YYYY" required>
+    </div>
+    <div class="form-group form-check">
+        <input type="checkbox" class="form-check-input" id="current" name="current" {% if annee_scolaire.current %}checked{% endif %}>
+        <label class="form-check-label" for="current">Set as Current School Year</label>
+        <small class="form-text text-muted">If checked, any other year currently marked as current will be unset (except this one).</small>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for("admin.manage_annees_scolaires") }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

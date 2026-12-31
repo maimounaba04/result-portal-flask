@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Create Level - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Create New Level (Niveau)</h2>
+<hr>
+<form method="POST" action="{{ url_for("admin.create_niveau") }}">
+    <div class="form-group">
+        <label for="nom_niveau">Level Name</label>
+        <select class="form-control" id="nom_niveau" name="nom_niveau" required>
+            <option value="" disabled selected>Select Level Name</option>
+            <option value="Ing-1">Premier Anne</option>
+            <option value="Ing-2">Deuxieum Anne</option>
+            <!-- Add other levels as needed, or make this a text input if names are more varied -->
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="annee_scolaire_id">School Year</label>
+        <select class="form-control" id="annee_scolaire_id" name="annee_scolaire_id" required>
+            <option value="" disabled selected>Select School Year</option>
+            {% for annee in annees_scolaires %}
+            <option value="{{ annee.id }}">{{ annee.annee }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success">Create Level</button>
+    <a href="{{ url_for("admin.manage_niveaux") }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

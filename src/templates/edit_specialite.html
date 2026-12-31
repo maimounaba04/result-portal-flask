@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Speciality - Admin Panel{% endblock %}
+
+{% block content %}
+<h2>Edit Speciality: {{ specialite.name }}</h2>
+<hr>
+<form method="POST" action="{{ url_for("admin.edit_specialite", specialite_id=specialite.id) }}">
+    <div class="form-group">
+        <label for="name">Speciality Name</label>
+        <input type="text" class="form-control" id="name" name="name" value="{{ specialite.name }}" required>
+    </div>
+    <div class="form-group">
+        <label for="code">Speciality Code</label>
+        <input type="text" class="form-control" id="code" name="code" value="{{ specialite.code }}" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for("admin.manage_specialites") }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+
